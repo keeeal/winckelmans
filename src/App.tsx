@@ -1,0 +1,319 @@
+import { useState, useEffect, useRef } from "react";
+import {
+  Undo2,
+  Redo2,
+  Trash2,
+  Scissors,
+  Minus,
+  Plus,
+  Maximize,
+  MousePointer2,
+  Hand,
+  PanelLeft,
+  X,
+  Check,
+  Grid2X2,
+  HelpCircle,
+  Slash,
+  RectangleHorizontal,
+  Ruler,
+} from "lucide-react";
+import { type Poly, box, outline } from "./geometry/geometry.ts";
+import { shape } from "./geometry/shapes.ts";
+import { Cutter } from "./cutter/Cutter";
+import { createEditor, DEFAULT_SCALE } from "./canvas/editor";
+import { formats, colours } from "./catalogue";
+import { icon } from "./icon";
+
+function preview(p: Poly) {
+  let b = box(p);
+  return (
+    <svg
+      width="28"
+      height="28"
+      viewBox={[b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY].join(" ")}
+    >
+      <path fill="currentColor" d={outline(p)} />
+    </svg>
+  );
+}
+
+export function App() {
+  let [, render] = useState(0),
+    [modal, show] = useState(""),
+    [group, groupSet] = useState(false);
+  const [closed, setClosed] = useState(false);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [editor] = useState(() => createEditor(() => render((i) => i + 1)));
+  useEffect(() => editor.bind(canvas.current!), [editor]);
+  const {
+    kind,
+    size,
+    colour,
+    doc,
+    mode,
+    dimensions,
+    anchor,
+    canUndo,
+    canRedo,
+    selected,
+    scale,
+  } = editor.snapshot();
+  const { setMode, fit, pick, history, remove, zoom, customs } = editor;
+
+  return (
+    <>
+      <header>
+        <span className="logo">❖</span>
+        <strong>Winckelmans</strong>
+        <span className="brand">Tile Studio</span>
+        <div className="grow" />
+        <small>
+          {doc.tiles.length} tile{doc.tiles.length === 1 ? "" : "s"}
+        </small>
+        {icon("Canvas controls", HelpCircle, () => show("help"))}
+      </header>
+      <main inert={!!modal}>
+        {!closed && (
+          <aside>
+            <section className="boundaryTools">
+              <h3>
+                Boundary{" "}
+                <small>
+                  {doc.lines.length} {doc.lines.length === 1 ? "line" : "lines"}
+                </small>
+              </h3>
+              <div className="boundaryActions">
+                <button
+                  className={mode === "line" ? "active" : ""}
+                  aria-pressed={mode === "line"}
+                  onClick={() => setMode(mode === "line" ? "place" : "line")}
+                >
+                  <Slash size={16} />
+                  Line
+                </button>
+                <button
+                  aria-label="Rectangle boundary"
+                  className={mode === "rectangle" ? "active" : ""}
+                  aria-pressed={mode === "rectangle"}
+                  onClick={() =>
+                    setMode(mode === "rectangle" ? "place" : "rectangle")
+                  }
+                >
+                  <RectangleHorizontal size={16} />
+                  Rectangle
+                </button>
+                {mode === "line" && (
+                  <button
+                    className="finishBoundary"
+                    disabled={!anchor}
+                    onClick={editor.finishLine}
+                  >
+                    Finish
+                  </button>
+                )}
+                {icon(
+                  "Show boundary lengths",
+                  Ruler,
+                  editor.toggleDimensions,
+                  dimensions,
+                )}
+              </div>
+            </section>
+            <section>
+              <h3>
+                Tile shape <small>{kind}</small>
+              </h3>
+              <div className="shapes">
+                {Object.keys(formats).map((k) => (
+                  <button
+                    key={k}
+                    className={kind === k ? "active" : ""}
+                    title={k}
+                    onClick={() => pick(k, formats[k][0])}
+                  >
+                    {preview(shape(k, formats[k][0]))}
+                  </button>
+                ))}
+              </div>
+              {Object.keys(customs).length > 0 && (
+                <>
+                  <h3>Custom tiles</h3>
+                  <div className="shapes">
+                    {Object.entries(customs).map(([k, p]) => (
+                      <button
+                        key={k}
+                        className={k === kind ? "active" : ""}
+                        title={k}
+                        onClick={() => pick(k, 0)}
+                      >
+                        {preview(p)}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+              {!customs[kind] && (
+                <>
+                  <h3>
+                    Size <small>mm</small>
+                  </h3>
+                  <div className="sizes">
+                    {formats[kind].map((s) => (
+                      <button
+                        key={s}
+                        className={s === size ? "active" : ""}
+                        onClick={() => pick(kind, s)}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                  <button className="cut" onClick={() => show("cut")}>
+                    <Scissors size={16} />
+                    Cut tile
+                  </button>
+                </>
+              )}
+            </section>
+            <section>
+              <h3>
+                Colour{" "}
+                <small>
+                  {colour.name} · {colour.code}
+                </small>
+              </h3>
+              <div className="tabs">
+                {["Plain", "Speckled"].map((s, i) => (
+                  <button
+                    key={s}
+                    className={group === !!i ? "active" : ""}
+                    onClick={() => groupSet(!!i)}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+              <div className="swatches">
+                {colours
+                  .filter((c) => c.speckled === group)
+                  .map((c) => (
+                    <button
+                      key={c.code}
+                      style={{
+                        background: c.speckled
+                          ? "url(/swatches/" + c.code + ".jpg) center/cover"
+                          : c.hex,
+                      }}
+                      title={c.name + " · " + c.code}
+                      className={colour === c ? "chosen" : ""}
+                      onClick={() => editor.selectColour(c)}
+                    >
+                      {colour === c && <Check size={17} />}
+                    </button>
+                  ))}
+              </div>
+            </section>
+            <section>
+              <h3>Tile borders</h3>
+              <div className="tabs">
+                {["white", "black"].map((b) => (
+                  <button
+                    key={b}
+                    className={doc.border === b ? "active" : ""}
+                    onClick={() => editor.setBorder(b)}
+                  >
+                    <i style={{ background: b }} />
+                    {b}
+                  </button>
+                ))}
+              </div>
+            </section>
+          </aside>
+        )}
+        <article>
+          <canvas ref={canvas} />
+          <div className="bar tools">
+            {icon("Toggle library", PanelLeft, () => {
+              setClosed(!closed);
+            })}
+            <em />
+            {icon(
+              "Place tile",
+              Grid2X2,
+              () => setMode("place"),
+              mode === "place",
+            )}
+            {icon(
+              "Select (Esc)",
+              MousePointer2,
+              () => setMode("select"),
+              mode === "select",
+            )}
+            {icon("Pan (Space)", Hand, () => setMode("pan"), mode === "pan")}
+            <em />
+            {icon("Undo", Undo2, () => history(), false, !canUndo)}
+            {icon("Redo", Redo2, () => history(true), false, !canRedo)}
+            {icon("Delete", Trash2, remove, false, !selected)}
+          </div>
+          <div className="bar zoom">
+            {icon("Zoom out", Minus, () => zoom(0.8))}
+            <span>{Math.round((scale / DEFAULT_SCALE) * 100)}%</span>
+            {icon("Zoom in", Plus, () => zoom(1.25))}
+            <em />
+            {icon("Fit design", Maximize, fit)}
+          </div>
+        </article>
+      </main>
+      {modal === "cut" && (
+        <Cutter
+          source={editor.brush()}
+          kind={kind}
+          size={size}
+          colour={colour}
+          onSave={editor.addCustom}
+          close={() => show("")}
+        />
+      )}
+      {modal === "help" && (
+        <dialog open>
+          <section>
+            <h3>Canvas controls {icon("Close", X, () => show(""))}</h3>
+            Click to place a tile. Press Esc, then click a tile to select it.
+            <br />
+            Press Delete or Backspace to remove the selected tile.
+            <br />
+            Scroll or ← / → to rotate 1° · Shift steps to multiples of 15°
+            <br />
+            Drag with the Pan tool, Space or the middle mouse button.
+            <br />
+            Ctrl / ⌘ + scroll to zoom
+            <br />
+            Ctrl / ⌘ + Z to undo · Add Shift to redo
+            <br />
+            When the crosshair appears, move it to an empty space
+            <br />
+            where the whole tile fits.
+            <br />
+            Choose Line and click points. Shift constrains directions to 15°
+            multiples.
+            <br />
+            Rectangle uses opposite corners. Scroll to rotate, Shift for 15°.
+            <br />
+            A green ring marks a compatible endpoint or midpoint.
+            <br />
+            Finish or Enter ends a run. Esc switches to selection.
+            <br />
+            Use the ruler to toggle lengths. Scroll is off in Line mode.
+            <br />
+            In Cut tile, press Ctrl to lock the line and edit green lengths.
+            <br />
+            Perpendicular shows distances to the tile’s outer limits.
+            <br />
+            Click inside the tile to cut, then choose the piece to keep.
+          </section>
+        </dialog>
+      )}
+    </>
+  );
+}

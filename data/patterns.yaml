@@ -1,0 +1,247 @@
+- name: ANNANDALE
+  url: https://www.winckelmans.com/en/produit/annandale-en/
+  composition: 'Design encaustics ENC06 50×50 mm squares 50×50 mm squares 100×100
+    mm rectangles 50×100 mm triangles 70x70x100 mm triangles 100x100x140 mm ANNANDALE
+    border rectangles 25×150 mm triangles 50x50x70 mm triangles 70x70x100 mm '
+- name: BRIGHTON
+  url: https://www.winckelmans.com/en/produit/brighton-en/
+  composition: 'Designs encaustics ENC06 50×50 mm encaustics ENC13 70×70 mm squares
+    50×50 mm squares 70×70 mm squares 100×100 mm triangles 50x50x70 mm triangles 70x70x100
+    mm triangles 100x100x140 mm BRIGHTON border rectangles 25×150 mm triangles 50x50x70
+    mm '
+- name: BRISTOL
+  url: https://www.winckelmans.com/en/produit/bristol-en/
+  composition: 'Design squares 50×50 mm squares 70×70 mm encaustics ENC15 70×70 mm
+    triangles 50x50x70 mm triangles 35x35x50 mm BRISTOL border squares 35×35 mm encaustics
+    ENC15 70×70 mm rectangles 25×150 mm triangles 35x35x50 mm '
+- name: CHELSEA
+  url: https://www.winckelmans.com/en/produit/chelsea-en/
+  composition: 'Design squares 50×50 mm squares 70×70 mm encaustics ENC09 70×70 mm
+    triangles 50x50x70 mm triangles 70x70x100 mm CHELSEA border rectangles 25×150
+    mm triangles 70x70x100 mm '
+- name: CHICAGO
+  url: https://www.winckelmans.com/en/produit/chicago/
+  composition: 'Design squares 50×50 mm CHICAGO border squares 35×35 mm squares 50×50
+    mm rectangles 25×150 mm triangles 35x35x50 mm '
+- name: DETROIT
+  url: https://www.winckelmans.com/en/produit/detroit/
+  composition: 'Design squares 100×100 mm triangles 70x70x100 mm triangles 100x100x140
+    mm DETROIT border squares 50×50 mm rectangles 25×150 mm triangles 50x50x70 mm '
+- name: GLASGOW
+  url: https://www.winckelmans.com/en/produit/glasgow-en/
+  composition: 'Design octagons 100 mm squares 35×35 mm encaustics ENC06 50×50 mm
+    triangles 50x50x70 mm GLASGOW border squares 50×50 mm encaustics ENC06 50×50 mm
+    rectangles 25×150 mm triangles 50x50x70 mm '
+- name: HOUSTON
+  url: https://www.winckelmans.com/en/produit/houston/
+  composition: 'Design squares 100×100 mm triangles 50x50x70 mm triangles 70x70x100
+    mm triangles 100x100x140 mm HOUSTON border rectangles 25×150 mm triangles 50x50x70
+    mm triangles 70x70x100 mm '
+- name: LEEDS
+  url: https://www.winckelmans.com/en/produit/leeds-en/
+  composition: 'Design squares 70×70 mm triangles 50x50x70 mm triangles 70x70x100
+    mm LEEDS border squares 50×50 mm rectangles 25×150 mm triangles 35×35×50 mm triangles
+    70x70x100 mm '
+- name: LIVERPOOL
+  url: https://www.winckelmans.com/en/produit/liverpool-en/
+  composition: 'Design encaustics ENC14 70×70 mm squares 100×100 mm triangles 50x50x70
+    mm triangles 70x70x100 mm LIVERPOOL border encaustics ENC06 50×50 mm squares 70×70
+    mm rectangles 25×150 mm triangles 35×35×50 mm triangles 70x70x100 mm '
+- name: LONDON
+  url: https://www.winckelmans.com/en/produit/london-en/
+  composition: 'Design squares 70×70 mm triangles 50x50x70 mm WINDSOR border squares
+    50×50 mm rectangles 25×150 mm triangles 35x35x50 mm triangles 70x70x100 mm '
+- name: NEWCASTLE
+  url: https://www.winckelmans.com/en/produit/newcastle-en/
+  composition: 'Design squares 50×50 mm squares 70×70 mm encaustics ENC09 70×70 mm
+    triangles 50x50x70 mm NEWCASTLE border squares 35×35 mm encaustics ENC09 70×70
+    mm rectangles 25×150 mm triangles 35x35x50 mm '
+- name: NOTTINGHAM
+  url: https://www.winckelmans.com/en/produit/nottingham-en/
+  composition: 'Design squares 50×50 mm encaustics ENC06 50×50 mm shuttles 70×145
+    mm octagons 150 mm NOTTINGHAM border encaustics ENC06 50×50 mm rectangles 25×150
+    mm triangles 50x50x70 mm triangles 100x100x140 mm '
+- name: PETERSHAM
+  url: https://www.winckelmans.com/en/produit/petersham-en/
+  composition: 'Design squares 50×50 mm encaustics ENC11 100×100 mm triangles 50x50x70
+    mm triangles 70x70x100 mm triangles 100x100x140 mm PETERSHAM border squares35x35
+    mm squares70x70 mm rectangles 25×150 mm triangles 35x35x50 mm triangles 70x70x100
+    mm '
+- name: PHILADELPHIA
+  url: https://www.winckelmans.com/en/produit/philadelphia/
+  composition: 'Design squares 100×100 mm triangles 70x70x100 mm ANNANDALE border
+    rectangles 25×150 mm triangles 50x50x70 mm triangles 70x70x100 mm '
+- name: PHOENIX
+  url: https://www.winckelmans.com/en/produit/phoenix/
+  composition: 'Design octagons 100 mm triangles 35x35x50 mm PHOENIX border squares
+    50×50 mm squares 100×100 mm rectangles 25×150 mm '
+- name: SAN FRANCISCO
+  url: https://www.winckelmans.com/en/produit/sanfrancisco/
+  composition: 'Design squares 100×100 mm triangles 100x100x140 mm SAN FRANCISCO border
+    squares 50×50 mm rectangles 25×150 mm triangles 35x35x50 mm triangles 70x70x100
+    mm '
+- name: SEATTLE
+  url: https://www.winckelmans.com/en/produit/seattle/
+  composition: 'Design squares 50×50 mm squares 100×100 mm triangles 70x70x100 mm
+    triangles 100x100x140 mm TOTTENHAM border rectangles 25×150 mm triangles 50x50x70
+    mm triangles 70x70x100 mm '
+- name: SHEFFIELD
+  url: https://www.winckelmans.com/en/produit/sheffield-en/
+  composition: 'Design squares 35×35 mm squares70x70 mm squares 100×100 mm triangles
+    35x35x50 mm triangles 50x50x70 mm SHEFFIELD border squares 50×50 mm rectangles
+    25×150 mm triangles 50x50x70 mm triangles 70x70x100 mm triangles 100x100x140 mm '
+- name: SIMPLE GLASGOW
+  url: https://www.winckelmans.com/en/produit/glasgow-simple-en/
+  composition: 'Design dots 35×35 mm squares 50×50 mm octagons 100 mm triangles 35×35×50
+    mm triangles 50x50x70 mm GLASGOW border dots 50×50 mm rectangles 25×150 mm triangles
+    50x50x70 mm '
+- name: SIMPLE NOTTINGHAM
+  url: https://www.winckelmans.com/en/produit/nottingham-simple-en/
+  composition: 'Design squares 50×50 mm shuttle 70×145 mm octagons 150 mm NOTTINGHAM
+    border squares 50×50 mm rectangles 25×150 mm triangles 50x50x70 mm triangles 100x100x140
+    mm '
+- name: SIMPLE PETERSHAM
+  url: https://www.winckelmans.com/en/produit/petersham-simple-en/
+  composition: 'Design squares 50×50 mm squares 100×100 mm triangles 50x50x70 mm triangles
+    70x70x100 mm triangles 100x100x140 mm PETERSHAM border squares 35×35 mm rectangles
+    25×150 mm triangles 35×35×50 mm triangles 70x70x100 mm '
+- name: SIMPLE WINDSOR
+  url: https://www.winckelmans.com/en/produit/windsor-simple-en/
+  composition: 'Design squares 50×50 mm shuttles 70×145 mm octagons 150 mm triangles
+    50x50x70 mm WINDSOR border squares 50×50 mm rectangles 25×150 mm triangles 35×35×50
+    mm triangles 70x70x100 mm '
+- name: SIMPLE WOOLLHARA
+  url: https://www.winckelmans.com/en/produit/simple-woollhara-en/
+  composition: 'Design dots 50×50 mm squares 70×70 mm squares 100×100 mm triangles
+    50x50x70 mm triangles 70x70x100 mm WOOLLAHRA border dots 50×50 mm rectangles 25×150
+    mm triangles 50x50x70 mm '
+- name: SWANSEA
+  url: https://www.winckelmans.com/en/produit/swansea-en/
+  composition: 'Design squares 70×70 mm triangles 50x50x70 mm triangles 70x70x100
+    mm SWANSEA border squares 35×35 mm rectangles 25×150 mm triangles 35x35x50 mm
+    triangles 50x50x70 mm triangles 70x70x100 mm '
+- name: WASHINGTON
+  url: https://www.winckelmans.com/en/produit/washington/
+  composition: 'Design squares 50×50 mm triangles 50x50x70 mm WASHINGTON border squares
+    50×50 mm rectangles 25×150 mm triangles 35x35x50 mm '
+- name: WINDSOR
+  url: https://www.winckelmans.com/en/produit/windsor-en/
+  composition: 'Design encaustics ENC06 50×50 mm squares 50×50 mm shuttles 70×145
+    mm octagons 150 mm triangles 50x50x70 mm WINDSOR border carrés 50×50 mm rectangles
+    25×150 mm triangles 35x35x50 mm triangles 70x70x100 mm '
+- name: WOOLLAHRA
+  url: https://www.winckelmans.com/en/produit/woollahra-en/
+  composition: 'Design squares 50×50 mm encaustics ENC09 70×70 mm encaustics ENC11
+    100×100 mm triangles 50x50x70 mm triangles 70x70x100 mm WOOLLAHRA border squares
+    50×50 mm encaustics ENC06 50×50 mm rectangles 25×150 mm triangles 50x50x70 mm '
+- name: ANNANDALE border
+  url: https://www.winckelmans.com/en/produit/annandale-border-en/
+  composition: 's Mosaïque Formats et Coloris Hexagones Losanges Octogones et Cabochons
+    Rectangles Ronds Tapis & frises Triangles Close Inspiration Société Catalogue
+    Outils de création Visualiseur Winckelmans Studio Close Technique Emploi Contact
+    Français English Close Accueil Produits Inspiration Société Catalogue Winckelmans
+    Studio Visualiseur Technique Emploi Contact UGS : ND Catégorie : Frises Frise
+    ANNANDALE Exemple de coloris Choisir une option vue en perspective Noir, Gris
+    Uni, Super Blanc, Pistache, Gri'
+- name: BRIGHTON border
+  url: https://www.winckelmans.com/en/produit/brighton-border-en/
+  composition: 'rectangles 25×150 mm triangles 50x50x70 mm '
+- name: BRISTOL border
+  url: https://www.winckelmans.com/en/produit/bristol-border-en/
+  composition: 'dots 35×35 mm encaustics ENC15 70×70 mm rectangles 25×150 mm triangles
+    35x35x50 mm '
+- name: Chelsea border
+  url: https://www.winckelmans.com/en/produit/chelsea-border-en/
+  composition: 'rectangles 25×150 mm triangles 70x70x100 mm '
+- name: CHICAGO border
+  url: https://www.winckelmans.com/en/produit/chicago-border-en/
+  composition: 'dots 35×35 mm dots 50×50 mm rectangles 25×15 mm triangles 35x35x50
+    mm '
+- name: DETROIT border
+  url: https://www.winckelmans.com/en/produit/detroit-border-en/
+  composition: 'dots 50×50 mm rectangles 25×150 mm triangles 50x50x70 mm '
+- name: GLASGOW border
+  url: https://www.winckelmans.com/en/produit/glasgow-border/
+  composition: 's Mosaïque Formats et Coloris Hexagones Losanges Octogones et Cabochons
+    Rectangles Ronds Tapis & frises Triangles Close Inspiration Société Catalogue
+    Outils de création Visualiseur Winckelmans Studio Close Technique Emploi Contact
+    Français English Close Accueil Produits Inspiration Société Catalogue Winckelmans
+    Studio Visualiseur Technique Emploi Contact UGS : ND Catégorie : Frises Frise
+    GLASGOW Exemple de coloris Choisir une option vue en perspective Vert Foncé, Vert
+    Pâle, Super Blanc Noir, Sup'
+- name: HOUSTON border
+  url: https://www.winckelmans.com/en/produit/houston-border-en/
+  composition: 'rectangles 25×150 mm triangles 50x50x70 mm triangles 70x70x100 mm '
+- name: LIVERPOOL border
+  url: https://www.winckelmans.com/en/produit/liverpool-border-en/
+  composition: 'encaustics ENC06 50×50 mm squares 70×70 mm rectangles 25×150 mm triangles
+    35×35×50 mm triangles 70x70x100 mm '
+- name: NEWCASTLE border
+  url: https://www.winckelmans.com/en/produit/newcastle-border-en/
+  composition: 'dots 35×35 mm encaustics ENC09 70×70 mm rectangles 25×150 mm triangles
+    35x35x50 mm '
+- name: NOTTINGHAM  Border
+  url: https://www.winckelmans.com/en/produit/nottingham-border/
+  composition: 'encaustics ENC06 50×50 mm rectangles 25×150 mm triangles 50x50x70
+    mm triangles 100x100x140 mm '
+- name: PETERSHAM border
+  url: https://www.winckelmans.com/en/produit/petersham-border-en/
+  composition: 'dots 35×35 mm squares 70×70 mm rectangles 25×150 mm triangles 35x35x50
+    mm triangles 70x70x100 mm '
+- name: PHOENIX border
+  url: https://www.winckelmans.com/en/produit/phoenix-border-en/
+  composition: 'dots 50×50 mm squares 100×100 mm rectangles 25×150 mm '
+- name: SAN FRANCISCO border
+  url: https://www.winckelmans.com/en/produit/san-francisco-border-en/
+  composition: 'dots 50×50 mm rectangles 25×150 mm triangles 35×35×50 mm triangles
+    50×50×70 mm triangles 70x70x100 mm '
+- name: SHEFFIELD border
+  url: https://www.winckelmans.com/en/produit/sheffield-border-en/
+  composition: 'dots 50×50 mm rectangles 25×150 mm triangles 50x50x70 mm triangles
+    70x70x100 mm triangles 100x100x140 mm '
+- name: Simple GLASGOW Border
+  url: https://www.winckelmans.com/en/produit/simple-glasgow-border-en/
+  composition: 'dots 50×50 mm rectangles 25×150 mm triangles 50x50x70 mm '
+- name: Simple NOTTINGHAM Border
+  url: https://www.winckelmans.com/en/produit/simple-nottingham-border-en/
+  composition: 'dots 50×50 mm rectangles 25×150 mm triangles 50x50x70 mm triangles
+    100x100x140 mm '
+- name: SWANSEA border
+  url: https://www.winckelmans.com/en/produit/swansea-border-en/
+  composition: 'dots 35×35 mm rectangles 25×150 mm triangles 35x35x50 mm triangles
+    50x50x70 mm triangles 70x70x100 mm '
+- name: WASHINGTON border
+  url: https://www.winckelmans.com/en/produit/washington-border-en/
+  composition: 'dots 50×50 mm rectangles 25×150 mm triangles 35×35×50 mm triangles
+    70x70x100 mm '
+- name: WINDSOR border
+  url: https://www.winckelmans.com/en/produit/windsor-border-en/
+  composition: 'dots 50×50 mm rectangles 25×150 mm triangles 35×35×50 mm triangles
+    70x70x100 mm '
+- name: BASKET WEAVE
+  url: https://www.winckelmans.com/en/produit/basketweave-en/
+  composition: 'squares 12×12 mm rectangles 23,5×50 mm '
+- name: CHURCH
+  url: https://www.winckelmans.com/en/produit/church/
+  composition: 'squares 70×70 mm shuttles 70×145 mm '
+- name: DIAMONDS AND HEXAGONS
+  url: https://www.winckelmans.com/en/produit/diamonds-and-hexagons/
+  composition: 'hexagons 50 mm diamonds 50 mm '
+- name: ECLIPSE 1
+  url: https://www.winckelmans.com/en/produit/eclipse1/
+  composition: 'ellipses 5,2 cm stars 3,2 cm '
+- name: ECLIPSE 2
+  url: https://www.winckelmans.com/en/produit/eclipse2/
+  composition: 'ellipses 12×52 mm stars 37mm '
+- name: HONEYCOMB
+  url: https://www.winckelmans.com/en/produit/honeycomb/
+  composition: 'crosses 32 mm rounds 18 mm '
+- name: REEF KNOT
+  url: https://www.winckelmans.com/en/produit/reef_knot-en/
+  composition: 'dots 35×35 mm crosses 70 mm '
+- name: TETRIX
+  url: https://www.winckelmans.com/en/produit/tetrix-en/
+  composition: 'crosses 70 mm '
+- name: TEXTILE
+  url: https://www.winckelmans.com/en/produit/textile-en/
+  composition: 'squares 35×35 mm squares70×70 mm crosses 70 mm '

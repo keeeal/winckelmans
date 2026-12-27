@@ -1,0 +1,329 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    14px system-ui,
+    sans-serif;
+  color: #213c39;
+  background: #fafbf9;
+  overflow: hidden;
+}
+header,
+footer,
+.bar,
+button,
+h3,
+.tabs,
+.fields {
+  display: flex;
+  align-items: center;
+}
+header,
+footer {
+  height: 62px;
+  padding: 0 22px;
+  gap: 14px;
+  background: white;
+  border-bottom: 1px solid #dde2de;
+}
+strong {
+  font: bold 22px Georgia;
+  letter-spacing: -0.6px;
+}
+.logo {
+  color: #137664;
+  font-size: 38px;
+}
+.brand {
+  border-left: 1px solid #ddd;
+  padding-left: 16px;
+  color: #61736e;
+}
+.grow,
+article,
+.tabs button {
+  flex: 1;
+}
+small {
+  color: #637571;
+  font-size: 12px;
+  font-weight: 400;
+}
+main {
+  display: flex;
+  height: calc(100dvh - 62px);
+}
+aside {
+  width: 300px;
+  overflow: auto;
+  background: white;
+  border-right: 1px solid #dde2de;
+  scrollbar-width: thin;
+}
+section {
+  padding: 19px 21px;
+  border-bottom: 1px solid #e3e7e5;
+}
+h3 {
+  font-size: 14px;
+  margin: 0 0 13px;
+  justify-content: space-between;
+}
+h3:not(:first-child) {
+  margin-top: 18px;
+}
+button {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  border: none;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  border-radius: 7px;
+  min-height: 34px;
+  min-width: 34px;
+  padding: 6px;
+}
+button:hover {
+  background: #edf2ef;
+}
+button.active,
+.shapes button.active,
+.sizes button.active {
+  background: #e1f2ed;
+  color: #096b59;
+  box-shadow: inset 0 0 0 1.5px #13806a;
+}
+button:disabled {
+  opacity: 0.34;
+  cursor: default;
+}
+.shapes,
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.shapes button,
+.sizes button,
+.cut {
+  border: 1px solid #e0e5e1;
+  background: #fafbf9;
+}
+.shapes button {
+  height: 43px;
+  color: #576c69;
+}
+.shapes svg {
+  width: 24px;
+  height: 24px;
+}
+.sizes {
+  gap: 6px;
+  display: flex;
+  flex-wrap: wrap;
+}
+.sizes button {
+  min-width: 56px;
+  flex: 1;
+  font-size: 13px;
+}
+.cut {
+  width: 100%;
+  margin-top: 12px;
+  background: white;
+  color: #146757;
+}
+.tabs {
+  background: #f0f3f1;
+  padding: 3px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.tabs button {
+  min-height: 28px;
+  text-transform: capitalize;
+}
+.tabs button.active {
+  background: white;
+  box-shadow: 0 1px 4px #1222;
+}
+.swatches {
+  grid-template-columns: repeat(8, 1fr);
+  gap: 7px;
+  margin-top: 15px;
+}
+.swatches button {
+  aspect-ratio: 1;
+  min-height: 0;
+  min-width: 0;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px #0001;
+  color: white;
+}
+.swatches svg {
+  filter: drop-shadow(0 1px 1px black);
+}
+.chosen,
+.swatches button:hover {
+  outline: 2px solid #147662;
+  outline-offset: 2px;
+}
+i {
+  height: 13px;
+  width: 13px;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+}
+article {
+  position: relative;
+  background: #eff1ee;
+}
+canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.bar {
+  position: absolute;
+  background: white;
+  box-shadow:
+    0 2px 8px #26393112,
+    0 0 0 1px #25393112;
+  border-radius: 11px;
+  padding: 5px;
+  gap: 3px;
+}
+.tools {
+  top: 20px;
+  left: 20px;
+}
+em {
+  border-right: 1px solid #dfe4df;
+  height: 21px;
+  margin: 0 4px;
+}
+.zoom {
+  bottom: 20px;
+  right: 20px;
+  font-size: 12px;
+}
+.zoom span {
+  width: 44px;
+  text-align: center;
+}
+dialog[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 15px;
+  color: inherit;
+  box-shadow: 0 0 0 100vmax #11262288;
+  line-height: 2;
+}
+.editor[open] {
+  width: 86vw;
+  height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.workspace {
+  background: #f1f4f1;
+  flex: 1;
+  min-height: 0;
+}
+.fields {
+  gap: 15px;
+  justify-content: center;
+  height: 62px;
+}
+.fields input {
+  width: 92px;
+  padding: 7px;
+  margin-left: 6px;
+  border: 1px solid #bccbc7;
+  border-radius: 6px;
+}
+.primary {
+  background: #126555;
+  color: white;
+  padding: 8px 16px;
+}
+.primary:hover {
+  background: #154c43;
+}
+@media (max-width: 900px) {
+  aside {
+    width: 260px;
+  }
+  section {
+    padding: 13px;
+  }
+  .sizes button {
+    min-width: 50px;
+  }
+}
+.boundaryTools {
+  padding-block: 15px;
+}
+.boundaryActions {
+  flex-wrap: wrap;
+  display: flex;
+  gap: 7px;
+}
+.boundaryActions button {
+  border: 1px solid #e0e5e1;
+}
+.boundaryActions button:first-child {
+  flex: 1;
+}
+.measureTabs button {
+  white-space: nowrap;
+  padding-inline: 12px;
+}
+.edgeInput {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  background: white;
+  box-shadow: inset 0 0 0 2px #158573;
+  border-radius: 6px;
+  color: #116a5c;
+  font-size: 14px;
+  padding-right: 7px;
+}
+.edgeInput input {
+  width: 100%;
+  min-width: 0;
+  font: 600 16px system-ui;
+  text-align: center;
+  border: 0;
+  color: inherit;
+  background: transparent;
+}
+.edgeInput:focus-within {
+  background: #dcf7ef;
+}
+.edgeInput input:focus {
+  outline: 0;
+}
+.editor [role="alert"] {
+  color: #a03421;
+  font-weight: 600;
+}
+.edgeInput span {
+  padding-left: 9px;
+  font-weight: 600;
+}
+.finishBoundary {
+  order: 1;
+  flex-basis: 100%;
+}

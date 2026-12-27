@@ -1,0 +1,212 @@
+formats:
+  Square:
+  - 12
+  - 20
+  - 35
+  - 50
+  - 70
+  - 100
+  - 150
+  - 200
+  Rectangle:
+  - 23.5×50
+  - 50×100
+  - 50×150
+  - 100×200
+  - 25×150
+  Octagon:
+  - 100
+  - 150
+  Hexagon:
+  - 25
+  - 50
+  - 100
+  - 150
+  Triangle:
+  - 35
+  - 50
+  - 70
+  - 100
+  Isosceles:
+  - 85
+  Equilateral:
+  - 55
+  Shuttle:
+  - 150
+  Cross:
+  - 70
+  Diamond:
+  - 50
+  Round:
+  - 18
+  Honeycomb:
+  - 32
+  Lens:
+  - 52
+  Star:
+  - 37
+colours:
+- name: Super White
+  code: BAS
+  hex: '#e9e6df'
+  speckled: false
+- name: White
+  code: BAU
+  hex: '#e6e1cd'
+  speckled: false
+- name: Rose
+  code: Rsu
+  hex: '#c9aca6'
+  speckled: false
+- name: Old Pink
+  code: RSV
+  hex: '#b3907d'
+  speckled: false
+- name: Parma
+  code: Par
+  hex: '#beb2b2'
+  speckled: false
+- name: Vanilla
+  code: Van
+  hex: '#e1d5ab'
+  speckled: false
+- name: Ivory
+  code: Ivo
+  hex: '#d9c9a8'
+  speckled: false
+- name: Honey
+  code: MIE
+  hex: '#d8bc94'
+  speckled: false
+- name: Pale Blue
+  code: BEP
+  hex: '#a8b2bb'
+  speckled: false
+- name: Blue
+  code: BEU
+  hex: '#87a2b7'
+  speckled: false
+- name: Dark Blue
+  code: BEF
+  hex: '#6182a1'
+  speckled: false
+- name: Blue Moon
+  code: BEN
+  hex: '#3f628a'
+  speckled: false
+- name: Ontario
+  code: ONT
+  hex: '#d9cbb1'
+  speckled: false
+- name: Linen
+  code: Lin
+  hex: '#bbad93'
+  speckled: false
+- name: Mole
+  code: TAU
+  hex: '#978873'
+  speckled: false
+- name: Coffee
+  code: CAF
+  hex: '#8a755a'
+  speckled: false
+- name: Pistachio
+  code: PIS
+  hex: '#b8c4b0'
+  speckled: false
+- name: Pale Green
+  code: VEP
+  hex: '#9ca9a0'
+  speckled: false
+- name: Green
+  code: VEU
+  hex: '#87988e'
+  speckled: false
+- name: Dark Green
+  code: VEF
+  hex: '#5f766e'
+  speckled: false
+- name: Australian Green
+  code: VEA
+  hex: '#787b6a'
+  speckled: false
+- name: Toffee
+  code: CAR
+  hex: '#937543'
+  speckled: false
+- name: Chocolate
+  code: CHO
+  hex: '#624b3d'
+  speckled: false
+- name: Black
+  code: Noi
+  hex: '#444348'
+  speckled: false
+- name: Pearl Grey
+  code: Per
+  hex: '#c7c5b9'
+  speckled: false
+- name: Pale Grey
+  code: GRP
+  hex: '#a8a294'
+  speckled: false
+- name: Grey
+  code: GRU
+  hex: '#867f75'
+  speckled: false
+- name: Slate
+  code: ARD
+  hex: '#727272'
+  speckled: false
+- name: Charcoal
+  code: Ant
+  hex: '#7c756f'
+  speckled: false
+- name: Havana
+  code: HAV
+  hex: '#856348'
+  speckled: false
+- name: Yellow
+  code: JAU
+  hex: '#c6a35f'
+  speckled: false
+- name: Red
+  code: ROU
+  hex: '#7c4b3a'
+  speckled: false
+- name: Green
+  code: '209'
+  hex: '#a9a799'
+  speckled: true
+- name: Red
+  code: '210'
+  hex: '#9d8c85'
+  speckled: true
+- name: Pink
+  code: '207'
+  hex: '#b7a59e'
+  speckled: true
+- name: Pyrenees
+  code: PYR
+  hex: '#d1c9b3'
+  speckled: true
+- name: Stone
+  code: '203'
+  hex: '#a5907f'
+  speckled: true
+- name: Yellow
+  code: '202'
+  hex: '#a9947b'
+  speckled: true
+- name: Grey
+  code: '201'
+  hex: '#a49a88'
+  speckled: true
+- name: Emerald
+  code: Eme
+  hex: '#695f5a'
+  speckled: true
+- name: Blue
+  code: '208'
+  hex: '#abacad'
+  speckled: true
