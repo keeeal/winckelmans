@@ -210,3 +210,321 @@ colours:
   code: '208'
   hex: '#abacad'
   speckled: true
+- name: Blue moon, White
+  code: ENC01
+  variation: 15367
+  hex: '#7a8fa1'
+  speckled: false
+  decorated: true
+- name: Black, Pearl grey
+  code: ENC01
+  variation: 15365
+  hex: '#717270'
+  speckled: false
+  decorated: true
+- name: Pistachio, Green
+  code: ENC01
+  variation: 15366
+  hex: '#a7b5a5'
+  speckled: false
+  decorated: true
+- name: Super white, Pale blue
+  code: ENC02
+  variation: 15385
+  hex: '#cdd2d1'
+  speckled: false
+  decorated: true
+- name: Blue moon, White, Red
+  code: ENC02
+  variation: 15383
+  hex: '#a2a9ac'
+  speckled: false
+  decorated: true
+- name: Charcoal, Pearl grey
+  code: ENC02
+  variation: 15384
+  hex: '#9c988d'
+  speckled: false
+  decorated: true
+- name: Super white, Black
+  code: ENC03
+  variation: 15374
+  hex: '#aeacaa'
+  speckled: false
+  decorated: true
+- name: Blue moon, Pearl grey, Black
+  code: ENC03
+  variation: 15375
+  hex: '#718496'
+  speckled: false
+  decorated: true
+- name: Black, Super white
+  code: ENC03
+  variation: 15376
+  hex: '#7f807f'
+  speckled: false
+  decorated: true
+- name: Black, Super white, Yellow
+  code: ENC03
+  variation: 15377
+  hex: '#a9a69e'
+  speckled: false
+  decorated: true
+- name: Pale grey, Charcoal, Black
+  code: ENC04
+  variation: 15394
+  hex: '#6d6b65'
+  speckled: false
+  decorated: true
+- name: Black, White, Charcoal
+  code: ENC04
+  variation: 15391
+  hex: '#9d9990'
+  speckled: false
+  decorated: true
+- name: Pearl grey, Black, Yellow
+  code: ENC04
+  variation: 15392
+  hex: '#89806b'
+  speckled: false
+  decorated: true
+- name: Dark green, Pistachio, Super white
+  code: ENC04
+  variation: 15393
+  hex: '#b0baad'
+  speckled: false
+  decorated: true
+- name: White, Black
+  code: ENC06
+  variation: 15403
+  hex: '#aeaba0'
+  speckled: false
+  decorated: true
+- name: Black, Super white
+  code: ENC06
+  variation: 15400
+  hex: '#7b7b7c'
+  speckled: false
+  decorated: true
+- name: Slate, Super white
+  code: ENC06
+  variation: 15401
+  hex: '#9c9b99'
+  speckled: false
+  decorated: true
+- name: Pale green, Vanilla
+  code: ENC06
+  variation: 15402
+  hex: '#b5b9a5'
+  speckled: false
+  decorated: true
+- name: Blue, White
+  code: ENC07
+  variation: 15409
+  hex: '#9fb0bc'
+  speckled: false
+  decorated: true
+- name: Pale green, Charcoal
+  code: ENC07
+  variation: 15412
+  hex: '#949c93'
+  speckled: false
+  decorated: true
+- name: Coffee, Ivory
+  code: ENC07
+  variation: 15410
+  hex: '#9e8a6e'
+  speckled: false
+  decorated: true
+- name: Parma, White
+  code: ENC07
+  variation: 15411
+  hex: '#c8beb9'
+  speckled: false
+  decorated: true
+- name: Blue, White
+  code: ENC08
+  variation: 15417
+  hex: '#a5b6be'
+  speckled: false
+  decorated: true
+- name: Black, Super white
+  code: ENC08
+  variation: 15416
+  hex: '#777878'
+  speckled: false
+  decorated: true
+- name: Pale grey, Charcoal, White
+  code: ENC09
+  variation: 15426
+  hex: '#bab4a4'
+  speckled: false
+  decorated: true
+- name: Black, Pale grey, Super white
+  code: ENC09
+  variation: 15423
+  hex: '#7d7e7c'
+  speckled: false
+  decorated: true
+- name: Pearl grey, Super white, Black
+  code: ENC09
+  variation: 15424
+  hex: '#a09f98'
+  speckled: false
+  decorated: true
+- name: Blue moon, Super white, Pale blue
+  code: ENC09
+  variation: 15425
+  hex: '#7b92a8'
+  speckled: false
+  decorated: true
+- name: Blue moon, White
+  code: ENC10
+  variation: 15436
+  hex: '#7f93a4'
+  speckled: false
+  decorated: true
+- name: White, Pale green
+  code: ENC10
+  variation: 15437
+  hex: '#c9cbbc'
+  speckled: false
+  decorated: true
+- name: Old pink, Black
+  code: ENC10
+  variation: 15438
+  hex: '#877367'
+  speckled: false
+  decorated: true
+- name: White, Dark green
+  code: ENC11
+  variation: 15430
+  hex: '#afb5a8'
+  speckled: false
+  decorated: true
+- name: Toffee, White
+  code: ENC12
+  variation: 15447
+  hex: '#af9773'
+  speckled: false
+  decorated: true
+- name: White, Dark green
+  code: ENC12
+  variation: 15444
+  hex: '#b8bdad'
+  speckled: false
+  decorated: true
+- name: Blue moon, Super white
+  code: ENC12
+  variation: 15446
+  hex: '#798fa7'
+  speckled: false
+  decorated: true
+- name: Super white, Dark green, Green
+  code: ENC13
+  variation: 15472
+  hex: '#b3bdb6'
+  speckled: false
+  decorated: true
+- name: Ontario, Mole, Black
+  code: ENC13
+  variation: 15471
+  hex: '#a99f8c'
+  speckled: false
+  decorated: true
+- name: Charcoal, White
+  code: ENC14
+  variation: 15456
+  hex: '#958f84'
+  speckled: false
+  decorated: true
+- name: Super white, Australian green
+  code: ENC14
+  variation: 15453
+  hex: '#d0cec4'
+  speckled: false
+  decorated: true
+- name: Pink, White
+  code: ENC14
+  variation: 15454
+  hex: '#d1b9af'
+  speckled: false
+  decorated: true
+- name: Super white, Blue
+  code: ENC14
+  variation: 15455
+  hex: '#d3d7d7'
+  speckled: false
+  decorated: true
+- name: White, Mole
+  code: ENC15
+  variation: 15465
+  hex: '#c2bba5'
+  speckled: false
+  decorated: true
+- name: Dark blue, Super white
+  code: ENC15
+  variation: 15462
+  hex: '#9cafbe'
+  speckled: false
+  decorated: true
+- name: Black, Yellow
+  code: ENC15
+  variation: 15463
+  hex: '#7d6f52'
+  speckled: false
+  decorated: true
+- name: Dark green, Ontario
+  code: ENC15
+  variation: 15464
+  hex: '#959d8e'
+  speckled: false
+  decorated: true
+- name: Green, Ontario
+  code: ENC26
+  variation: 15481
+  hex: '#b6b7a4'
+  speckled: false
+  decorated: true
+- name: White, Pistachio
+  code: ENC26
+  variation: 15478
+  hex: '#cbd0bc'
+  speckled: false
+  decorated: true
+- name: Black, Slate
+  code: ENC26
+  variation: 15479
+  hex: '#5e5e5f'
+  speckled: false
+  decorated: true
+- name: Blue moon, Yellow
+  code: ENC26
+  variation: 15480
+  hex: '#8e8871'
+  speckled: false
+  decorated: true
+- name: Dark green, Pink
+  code: ENC27
+  variation: 15487
+  hex: '#858a83'
+  speckled: false
+  decorated: true
+- name: Mole, Ontario
+  code: ENC27
+  variation: 15488
+  hex: '#b0a289'
+  speckled: false
+  decorated: true
+- name: Black, Pearl grey
+  code: ENC27
+  variation: 15489
+  hex: '#717270'
+  speckled: false
+  decorated: true
+- name: Blue, Super white
+  code: ENC27
+  variation: 15490
+  hex: '#aabac6'
+  speckled: false
+  decorated: true

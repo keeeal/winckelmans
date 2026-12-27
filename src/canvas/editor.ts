@@ -1,3 +1,4 @@
+import type { Project } from "../project";
 import {
   type P,
   type Poly,
@@ -46,6 +47,7 @@ export function createEditor(refresh: () => void) {
     kind = "Square",
     size: Size = 50,
     colour = colours[10],
+    standardColour = colour,
     visible = false,
     space = false,
     drag = false;
@@ -490,7 +492,7 @@ export function createEditor(refresh: () => void) {
     };
     const keydown = (e: KeyboardEvent) => {
       if (e.key === "Shift") setShift(true);
-      if (document.querySelector("dialog")) return;
+      if (document.querySelector("dialog[open]")) return;
       const step = mode === "place" || mode === "rectangle" ? arrowStep(e) : 0;
       if (step) rotateTool(step);
       if (e.code === "Space") {
@@ -537,13 +539,52 @@ export function createEditor(refresh: () => void) {
   }
 
   function pick(k: string, s: Size) {
+    if (k !== "Square") colour = standardColour;
     kind = k;
     size = s;
     outline = customs[k] ?? shape(kind, size);
     angle = 0;
     setMode("place");
   }
+  const viewportCenter = (): P => [
+    canvas.clientWidth / 2,
+    canvas.clientHeight / 2,
+  ];
+  function project(): Project {
+    return {
+      doc,
+      customs: Object.values(customs),
+      kind,
+      size,
+      colour,
+      standardColour,
+      angle,
+      dimensions,
+      scale,
+      center: world(viewportCenter()),
+    };
+  }
+  function restore(saved: Project) {
+    const shapes = Object.fromEntries(
+      saved.customs.map((p, i) => ["Custom " + (i + 1), p]),
+    );
+    const nextBrush = shapes[saved.kind] ?? shape(saved.kind, saved.size);
+    for (const key of Object.keys(customs)) delete customs[key];
+    Object.assign(customs, shapes);
+    ({ kind, size, colour, standardColour, angle, dimensions, scale } = saved);
+    origin = sub(viewportCenter(), mul(saved.center, scale));
+    outline = nextBrush;
+    past = [];
+    future = [];
+    mode = "place";
+    anchor = heldLinePoint = snapped = undefined;
+    vertex = visible = drag = space = lineShift = false;
+    rectangleAngle = 0;
+    load(saved.doc);
+  }
   return {
+    project,
+    restore,
     bind,
     brush,
     pick,
@@ -578,6 +619,7 @@ export function createEditor(refresh: () => void) {
       change({ ...doc, border });
     },
     selectColour(next: Colour) {
+      if (!next.decorated) standardColour = next;
       colour = next;
       if (mode !== "place") setMode("place");
       else update();

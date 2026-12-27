@@ -4,6 +4,7 @@ import {
   type P,
   type Poly,
   add,
+  sub,
   mul,
   dot,
   normal,
@@ -18,7 +19,7 @@ import { cut, cutVertices, cutSnap } from "../geometry/cuts.ts";
 import { stepAngle } from "../geometry/rotation.ts";
 import { resizeEdge, type Dimension } from "../geometry/measurements.ts";
 import { MeasureInput, EdgeLabels } from "./EdgeLabels";
-import type { Colour, Size } from "../catalogue";
+import { swatchUrl, type Colour, type Size } from "../catalogue";
 import { arrowStep, rotationWheel } from "../input";
 import { icon } from "../icon";
 
@@ -43,7 +44,9 @@ export function Cutter({
   const [edgeMode, setEdgeMode] = useState(true);
   const [error, setError] = useState("");
   const lastValid = useRef<{ point: P; offset: number }>(null);
-  const [steps, setSteps] = useState([source]),
+  const [steps, setSteps] = useState([
+      { piece: source, origin: source[0] as P },
+    ]),
     [stepIndex, setStep] = useState(0),
     [locked, setLocked] = useState(false),
     [angle, setAngle] = useState(0),
@@ -51,7 +54,7 @@ export function Cutter({
     [pointer, setPointer] = useState<P>([0, 0]),
     [pending, setPending] = useState<ReturnType<typeof cut>>(),
     svg = useRef<SVGSVGElement>(null);
-  const tile = steps[stepIndex],
+  const { piece: tile, origin } = steps[stepIndex],
     direction = dir(angle),
     axis = normal(direction),
     [minOffset, maxOffset] = range(tile, axis),
@@ -59,6 +62,7 @@ export function Cutter({
     bounds = box(tile),
     mmPerUnit =
       Math.max(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY) / 400;
+  const motifSize = (source[1][0] - source[0][0]) / mmPerUnit;
   const [heldCutVertex, holdCutVertex] = useState<P>();
   const currentVertices = cutVertices(tile);
   function cursorOffset(at: P, normalAxis: P) {
@@ -114,7 +118,7 @@ export function Cutter({
   function restoreStep(i: number) {
     if (i >= 0 && i < steps.length) {
       setStep(i);
-      reset(steps[i]);
+      reset(steps[i].piece);
     }
   }
 
@@ -188,7 +192,7 @@ export function Cutter({
           setSteps([steps[0]]);
           setStep(0);
           setAngle(0);
-          reset(steps[0]);
+          reset(steps[0].piece);
           setOffset(0);
         })}
         {icon("Cancel", X, close)}
@@ -294,7 +298,12 @@ export function Cutter({
             let chosen = pending.parts.find((t) => inside(t, q));
             if (chosen) {
               const retained = center(chosen);
-              setSteps([...steps.slice(0, stepIndex + 1), retained]);
+              // Move the motif by the same translation used to centre the kept piece.
+              const translated = add(origin, sub(retained[0], chosen[0]));
+              setSteps([
+                ...steps.slice(0, stepIndex + 1),
+                { piece: retained, origin: translated },
+              ]);
               setStep(stepIndex + 1);
               reset(retained);
             }
@@ -307,11 +316,29 @@ export function Cutter({
           }
         }}
       >
+        {colour.decorated && (
+          <defs>
+            <pattern
+              id="decoration"
+              patternUnits="userSpaceOnUse"
+              x={origin[0] / mmPerUnit}
+              y={origin[1] / mmPerUnit}
+              width={motifSize}
+              height={motifSize}
+            >
+              <image
+                href={swatchUrl(colour)}
+                width={motifSize}
+                height={motifSize}
+              />
+            </pattern>
+          </defs>
+        )}
         {(pending?.parts || [tile]).map((part, i) => (
           <path
             key={i}
             d={outline(part, mmPerUnit)}
-            fill={colour.hex}
+            fill={colour.decorated ? "url(#decoration)" : colour.hex}
             stroke="#395751"
             opacity={pending && !inside(part, pointer) ? 0.38 : 1}
           />

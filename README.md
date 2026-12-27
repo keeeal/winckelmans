@@ -10,7 +10,7 @@ The entry point is `index.html`.
 - `src/canvas/` owns canvas interaction, placement, history and rendering.
 - `src/cutter/` contains the cutting workspace and editable measurement labels.
 - `src/geometry/` contains the shared geometry algorithms. Coordinates are millimetres and screen tolerances are pixels.
-- `data/` holds the generated tile and pattern catalogues. Swatches are under `public/swatches/`.
+- `data/` holds the generated tile and pattern catalogues. Local images live in `public/swatches/` and `public/patterns/`.
 - `tests/` contains geometry tests and the Playwright browser suite.
 - [Original implementation plan](docs/PLAN.md) records the initial design.
 
@@ -20,19 +20,19 @@ Run `make format` for Prettier and Ruff. The Python formatter uses
 [uv](https://docs.astral.sh/uv/) via `uvx`. With Ruff already installed,
 use `make format RUFF=ruff`. Generated files are excluded.
 
-| Make target  | Action                                                               |
-| ------------ | -------------------------------------------------------------------- |
-| deps         | Install locked npm dependencies                                      |
-| scrape-deps  | Check for Pillow and PyYAML, installing into a local venv if missing |
-| catalogue    | Refresh tiles.yaml, local samples and patterns.yaml from Winckelmans |
-| format       | Format app, tests, scripts, configuration and README                 |
-| format-check | Check formatting without rewriting files                             |
-| check        | Type-check the app                                                   |
-| test         | Run geometry tests                                                   |
-| build        | Check, test and build dist/                                          |
-| browser      | Build and run the Chromium smoke test                                |
-| reproduce    | Refresh the catalogue and run the browser build and checks           |
-| clean        | Remove dist/                                                         |
+| Make target  | Action                                                                |
+| ------------ | --------------------------------------------------------------------- |
+| deps         | Install locked npm dependencies                                       |
+| scrape-deps  | Check for Pillow and PyYAML, installing into a local venv if missing  |
+| catalogue    | Refresh both catalogues, swatches and pattern images from Winckelmans |
+| format       | Format app, tests, scripts, configuration and README                  |
+| format-check | Check formatting without rewriting files                              |
+| check        | Type-check the app                                                    |
+| test         | Run geometry tests                                                    |
+| build        | Check, test and build dist/                                           |
+| browser      | Build and run the Chromium smoke test                                 |
+| reproduce    | Refresh the catalogue and run the browser build and checks            |
+| clean        | Remove dist/                                                          |
 
 Catalogue refresh requires curl and Python 3 with Pillow and PyYAML or venv support.
 The format diagram is transcribed in `scripts/scrape.py`. Review it manually if the image changes.
@@ -68,3 +68,13 @@ For a rectangular boundary, click opposite corners in Rectangle mode. Scroll
 or use the arrow keys to rotate the axes about the first corner. Shift uses
 multiples of 15°. The second click places four independently selectable
 lines in a single undo step. Escape cancels an unfinished rectangle.
+
+### Swatch sources
+
+Plain and speckled samples come from the [colour chart](https://www.winckelmans.com/en/formats-and-colors/). Square product images include grout, which would affect the average colour. The [Encaustics listing](https://www.winckelmans.com/en/decorated-tiles/) links to product pages with variation data. The scraper saves each available original by motif code and variation ID and reports missing images. Each motif starts a new row in the Decorated palette.
+
+### Local projects
+
+Save writes a versioned JSON file with the extension `.tiles`. Load opens a local file and replaces the current design after validation. Projects include placed geometry in millimetres, circular edges, swatch identifiers, boundaries, all custom shapes, the active brush, view, ruler and border settings. Swatches come from the installed catalogue. Undo history and unfinished edits are session only.
+
+Browsers with a native Save As picker let you choose the destination directly. In Firefox, enable **Settings → General → Downloads → Always ask you where to save files** to choose a folder for every download.

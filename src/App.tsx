@@ -1,3 +1,4 @@
+import { ProjectFiles } from "./ProjectFiles";
 import { useState, useEffect, useRef } from "react";
 import {
   Undo2,
@@ -22,7 +23,7 @@ import { type Poly, box, outline } from "./geometry/geometry.ts";
 import { shape } from "./geometry/shapes.ts";
 import { Cutter } from "./cutter/Cutter";
 import { createEditor, DEFAULT_SCALE } from "./canvas/editor";
-import { formats, colours } from "./catalogue";
+import { formats, colours, swatchUrl } from "./catalogue";
 import { icon } from "./icon";
 
 function preview(p: Poly) {
@@ -41,7 +42,7 @@ function preview(p: Poly) {
 export function App() {
   let [, render] = useState(0),
     [modal, show] = useState(""),
-    [group, groupSet] = useState(false);
+    [group, groupSet] = useState("Plain");
   const [closed, setClosed] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [editor] = useState(() => createEditor(() => render((i) => i + 1)));
@@ -61,12 +62,34 @@ export function App() {
   } = editor.snapshot();
   const { setMode, fit, pick, history, remove, zoom, customs } = editor;
 
+  const groups =
+    kind === "Square"
+      ? ["Plain", "Speckled", "Decorated"]
+      : ["Plain", "Speckled"];
+  const palette = groups.includes(group)
+    ? group
+    : colour.speckled
+      ? "Speckled"
+      : "Plain";
   return (
     <>
-      <header>
+      <header inert={!!modal}>
         <span className="logo">❖</span>
         <strong>Winckelmans</strong>
         <span className="brand">Tile Studio</span>
+        <ProjectFiles
+          current={editor.project}
+          restore={(project) => {
+            editor.restore(project);
+            groupSet(
+              project.colour.decorated
+                ? "Decorated"
+                : project.colour.speckled
+                  ? "Speckled"
+                  : "Plain",
+            );
+          }}
+        />
         <div className="grow" />
         <small>
           {doc.tiles.length} tile{doc.tiles.length === 1 ? "" : "s"}
@@ -184,26 +207,43 @@ export function App() {
                 </small>
               </h3>
               <div className="tabs">
-                {["Plain", "Speckled"].map((s, i) => (
+                {groups.map((s) => (
                   <button
                     key={s}
-                    className={group === !!i ? "active" : ""}
-                    onClick={() => groupSet(!!i)}
+                    className={palette === s ? "active" : ""}
+                    onClick={() => groupSet(s)}
                   >
                     {s}
                   </button>
                 ))}
               </div>
-              <div className="swatches">
+              <div
+                className={
+                  palette === "Decorated" ? "swatches decorated" : "swatches"
+                }
+              >
                 {colours
-                  .filter((c) => c.speckled === group)
-                  .map((c) => (
+                  .filter(
+                    (c) =>
+                      (c.decorated
+                        ? "Decorated"
+                        : c.speckled
+                          ? "Speckled"
+                          : "Plain") === palette,
+                  )
+                  .map((c, index, paletteColours) => (
                     <button
-                      key={c.code}
+                      key={swatchUrl(c)}
                       style={{
-                        background: c.speckled
-                          ? "url(/swatches/" + c.code + ".jpg) center/cover"
-                          : c.hex,
+                        background:
+                          c.decorated || c.speckled
+                            ? `url(${swatchUrl(c)}) center/cover`
+                            : c.hex,
+                        gridColumnStart:
+                          c.decorated &&
+                          paletteColours[index - 1]?.code !== c.code
+                            ? 1
+                            : undefined,
                       }}
                       title={c.name + " · " + c.code}
                       className={colour === c ? "chosen" : ""}

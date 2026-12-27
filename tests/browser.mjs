@@ -11,6 +11,7 @@ try {
     p.on("pageerror", (error) => errors.push(error));
     await p.goto(server.resolvedUrls.local[0]);
     for (const check of [
+      checkDesigns,
       checkLines,
       checkRectangle,
       checkBlockedRectangle,
@@ -28,6 +29,28 @@ try {
   }
 } finally {
   server.httpServer.close();
+}
+
+async function checkDesigns(p) {
+  const open = p.getByRole("button", { name: "Designs", exact: true });
+  await open.click();
+  const gallery = p.getByRole("dialog", { name: "Designs" });
+  const images = gallery.locator("img");
+  await images.first().waitFor();
+  if ((await images.count()) !== 57)
+    throw new Error("Incomplete pattern gallery");
+  await images.evaluateAll((nodes) =>
+    Promise.all(nodes.map((node) => node.decode())),
+  );
+  await images.first().click();
+  await gallery.waitFor({ state: "hidden" });
+  await p.getByText(/^[1-9]\d* tiles$/).waitFor();
+  await open.click();
+  await gallery.getByRole("button", { name: "Close designs" }).click();
+  await open.click();
+  await p.keyboard.press("Escape");
+  await gallery.waitFor({ state: "hidden" });
+  await p.getByText(/^[1-9]\d* tiles$/).waitFor();
 }
 
 async function checkLines(p) {

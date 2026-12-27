@@ -10,7 +10,7 @@ import {
   edges,
 } from "../geometry/geometry.ts";
 import { type BoundaryLine, jointAngles } from "../geometry/boundaries.ts";
-import type { Colour } from "../catalogue";
+import { swatchUrl, type Colour } from "../catalogue";
 import type { Doc, Tile } from "./editor";
 
 function path(c: CanvasRenderingContext2D, p: Poly) {
@@ -37,17 +37,29 @@ function paint(
 ) {
   path(c, p);
   c.fillStyle = col.hex;
-  if (col.speckled) {
-    let img = images.get(col.code);
+  if (col.speckled || col.decorated) {
+    const url = swatchUrl(col);
+    let img = images.get(url);
     if (!img) {
       img = new Image();
-      images.set(col.code, img);
+      images.set(url, img);
       img.onload = redraw;
-      img.src = "/swatches/" + col.code + ".jpg";
+      img.src = url;
     }
     if (img.naturalWidth) {
       const pattern = c.createPattern(img, "repeat")!;
-      pattern.setTransform(new DOMMatrix().scale(0.5));
+      if (col.decorated) {
+        // Map the image axes onto the two edges meeting at the first corner.
+        const [x, y] = p[0];
+        const [a, b] = sub(p[1], p[0]);
+        const [d, e] = sub(p[3], p[0]);
+        pattern.setTransform(
+          new DOMMatrix([a, b, d, e, x, y]).scale(
+            1 / img.naturalWidth,
+            1 / img.naturalHeight,
+          ),
+        );
+      } else pattern.setTransform(new DOMMatrix().scale(0.25));
       c.fillStyle = pattern;
     }
   }
