@@ -10,14 +10,25 @@ import {
   eps,
 } from "./geometry.ts";
 
-export type BoundaryLine = { a: P; b: P; mm: number; angle: number };
-export function boundaryLine(a: P, pointer: P, coarse = false): BoundaryLine {
+export type BoundaryLine = {
+  guide?: boolean;
+  a: P;
+  b: P;
+  mm: number;
+  angle: number;
+};
+export function boundaryLine(
+  a: P,
+  pointer: P,
+  coarse = false,
+  lengthStep = 1,
+): BoundaryLine {
   const v = sub(pointer, a);
   const tick = coarse ? 15 : 1;
   const angle =
     (Math.round((Math.atan2(v[1], v[0]) * 180) / Math.PI / tick) * tick + 360) %
     360;
-  const mm = Math.round(len(v));
+  const mm = Math.round(len(v) / lengthStep) * lengthStep;
   return { a: [a[0], a[1]], b: add(a, mul(dir(angle), mm)), angle, mm };
 }
 // Project the diagonal into the rotated axes. Round the two dimensions
@@ -26,12 +37,13 @@ export function rectangleLines(
   a: P,
   opposite: P,
   angle: number,
+  lengthStep = 1,
 ): BoundaryLine[] {
   const u = dir(angle),
     v = normal(u),
     delta = sub(opposite, a);
-  const width = Math.round(dot(delta, u)),
-    height = Math.round(dot(delta, v));
+  const width = Math.round(dot(delta, u) / lengthStep) * lengthStep,
+    height = Math.round(dot(delta, v) / lengthStep) * lengthStep;
   if (!width || !height) return [];
   const b = add(a, mul(u, width)),
     d = add(a, mul(v, height)),
@@ -58,6 +70,7 @@ export function lineTarget(
   held?: P,
   coarse = false,
   rectangleAngle?: number,
+  lengthStep = 1,
 ) {
   let best = Infinity,
     point: P | undefined;
@@ -69,8 +82,8 @@ export function lineTarget(
       if (start) {
         const line =
           rectangleAngle === undefined
-            ? boundaryLine(start, candidate, coarse)
-            : rectangleLines(start, candidate, rectangleAngle)[1];
+            ? boundaryLine(start, candidate, coarse, lengthStep)
+            : rectangleLines(start, candidate, rectangleAngle, lengthStep)[1];
         if (!line) continue;
         // Do not claim an exact join if it would require a fractional length or angle.
         if (!line.mm || len(sub(line.b, candidate)) > eps) continue;

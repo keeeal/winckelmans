@@ -59,9 +59,10 @@ export function snap(
   vertex = false,
   lines: BoundaryLine[] = [],
 ) {
-  const obs = lines.length
-    ? local.concat(lines.map(({ a, b }) => [a, b]))
-    : local;
+  // Guides attract edges, but never obstruct a snap to another edge.
+  const obs = [...local];
+  const guides: Poly[] = [];
+  for (const { a, b, guide } of lines) (guide ? guides : obs).push([a, b]);
   let best = Infinity,
     adjust: P = [0, 0],
     next: P | undefined,
@@ -82,7 +83,7 @@ export function snap(
   }
   if (next) return { adjust, next, corner };
   // A two-point path presents both orientations to the edge matcher.
-  for (let q of obs)
+  for (const q of obs.concat(guides))
     for (let e of edges(q)) {
       if (e.a.arc) continue;
       let u = unit(sub(e.b, e.a)),

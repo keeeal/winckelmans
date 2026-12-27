@@ -1,5 +1,8 @@
 # Winckelmans Tile Studio
 
+[![Tests](https://github.com/keeeal/winckelmans/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/keeeal/winckelmans/actions/workflows/tests.yml)
+[![Format](https://github.com/keeeal/winckelmans/actions/workflows/format.yml/badge.svg?branch=main)](https://github.com/keeeal/winckelmans/actions/workflows/format.yml)
+
 Run `make dev` from the repository root and open the URL printed by Vite.
 Use Node 24+ with npm and GNU Make. The app uses the checked-in catalogue.
 The entry point is `index.html`.

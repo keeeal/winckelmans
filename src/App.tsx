@@ -54,6 +54,7 @@ export function App() {
     doc,
     mode,
     dimensions,
+    guideMode,
     anchor,
     canUndo,
     canRedo,
@@ -135,6 +136,28 @@ export function App() {
                     Finish
                   </button>
                 )}
+                <button
+                  title="Draw dashed guides"
+                  aria-label="Draw dashed guides"
+                  aria-pressed={guideMode}
+                  className={guideMode ? "active" : ""}
+                  onClick={editor.toggleGuides}
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 18 18"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M2 16L16 2"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeDasharray="3 5"
+                    />
+                  </svg>
+                </button>
                 {icon(
                   "Show boundary lengths",
                   Ruler,
@@ -340,9 +363,15 @@ export function App() {
             <br />
             Rectangle uses opposite corners. Scroll to rotate, Shift for 15°.
             <br />
+            Hold Ctrl for 10 mm increments on lines and both rectangle sides.
+            Combine with Shift to constrain angles too.
+            <br />
             A green ring marks a compatible endpoint or midpoint.
             <br />
             Finish or Enter ends a run. Esc switches to selection.
+            <br />
+            Toggle the dashed line to draw guides with Line or Rectangle. Tiles
+            snap to guides and can cross them.
             <br />
             Use the ruler to toggle lengths. Scroll is off in Line mode.
             <br />

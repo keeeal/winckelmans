@@ -53,7 +53,8 @@ export function createEditor(refresh: () => void) {
     drag = false;
 
   let anchor: P | undefined,
-    dimensions = true;
+    dimensions = true,
+    guideMode = false;
 
   let doc: Doc = { tiles: [], border: "white", lines: [] },
     past: Doc[] = [],
@@ -128,7 +129,8 @@ export function createEditor(refresh: () => void) {
   function obstacles(p: Poly, padding = 0, motion: P = [0, 0]) {
     const bounds = searchBounds(p, padding, motion);
     const result = index.search(bounds).map((t) => t.tile.p);
-    for (const { a, b } of doc.lines) {
+    for (const { a, b, guide } of doc.lines) {
+      if (guide) continue;
       if (
         Math.max(a[0], b[0]) < bounds.minX ||
         Math.min(a[0], b[0]) > bounds.maxX ||
@@ -285,6 +287,7 @@ export function createEditor(refresh: () => void) {
   }
   let heldLinePoint: P | undefined;
   let lineShift = false;
+  let lineCtrl = false;
   let rectangleAngle = 0;
   function drawingBoundary() {
     return mode === "line" || mode === "rectangle";
@@ -299,6 +302,7 @@ export function createEditor(refresh: () => void) {
   function lineProposal() {
     const cursor = world(pointer);
     const rotation = mode === "rectangle" ? rectangleRotation() : undefined;
+    const lengthStep = lineCtrl ? 10 : 1;
     heldLinePoint = lineTarget(
       doc.lines,
       cursor,
@@ -307,19 +311,24 @@ export function createEditor(refresh: () => void) {
       heldLinePoint,
       lineShift,
       rotation,
+      lengthStep,
     );
     const target = heldLinePoint ?? cursor;
     let preview: BoundaryLine[] = [];
     if (anchor) {
       if (rotation !== undefined)
-        preview = rectangleLines(anchor, target, rotation);
+        preview = rectangleLines(anchor, target, rotation, lengthStep);
       else {
-        const line = boundaryLine(anchor, target, lineShift);
+        const line = boundaryLine(anchor, target, lineShift, lengthStep);
         if (line.mm) {
           if (heldLinePoint) line.b = heldLinePoint;
           preview = [line];
         }
       }
+    }
+    if (guideMode) {
+      for (const line of preview) line.guide = true;
+      return { target, preview, blocked: false, rotation };
     }
     const blocked = anchor
       ? preview.some((line) =>
@@ -395,6 +404,7 @@ export function createEditor(refresh: () => void) {
     observer.observe(canvas);
     function locate(e: MouseEvent) {
       lineShift = e.shiftKey;
+      lineCtrl = e.ctrlKey;
       let b = canvas.getBoundingClientRect();
       pointer = [e.clientX - b.left, e.clientY - b.top];
     }
@@ -479,19 +489,20 @@ export function createEditor(refresh: () => void) {
         if (step) rotateTool(step);
       }
     };
-    function setShift(held: boolean) {
-      if (lineShift === held) return;
-      lineShift = held;
+    function setModifiers(shift: boolean, ctrl: boolean) {
+      if (lineShift === shift && lineCtrl === ctrl) return;
+      lineShift = shift;
+      lineCtrl = ctrl;
       if (drawingBoundary()) draw();
     }
     const onBlur = () => {
       space = false;
       drag = false;
-      setShift(false);
+      setModifiers(false, false);
       draw();
     };
     const keydown = (e: KeyboardEvent) => {
-      if (e.key === "Shift") setShift(true);
+      setModifiers(e.shiftKey, e.ctrlKey);
       if (document.querySelector("dialog[open]")) return;
       const step = mode === "place" || mode === "rectangle" ? arrowStep(e) : 0;
       if (step) rotateTool(step);
@@ -512,7 +523,7 @@ export function createEditor(refresh: () => void) {
       }
     };
     const keyup = (e: KeyboardEvent) => {
-      if (e.key === "Shift") setShift(e.shiftKey);
+      setModifiers(e.shiftKey, e.ctrlKey);
       if (e.code === "Space") {
         space = false;
         draw();
@@ -577,8 +588,9 @@ export function createEditor(refresh: () => void) {
     past = [];
     future = [];
     mode = "place";
+    guideMode = false;
     anchor = heldLinePoint = snapped = undefined;
-    vertex = visible = drag = space = lineShift = false;
+    vertex = visible = drag = space = lineShift = lineCtrl = false;
     rectangleAngle = 0;
     load(saved.doc);
   }
@@ -601,6 +613,7 @@ export function createEditor(refresh: () => void) {
       doc,
       mode,
       dimensions,
+      guideMode,
       anchor,
       canUndo: past.length > 0,
       canRedo: future.length > 0,
@@ -609,6 +622,10 @@ export function createEditor(refresh: () => void) {
     }),
     finishLine() {
       anchor = undefined;
+      update();
+    },
+    toggleGuides() {
+      guideMode = !guideMode;
       update();
     },
     toggleDimensions() {

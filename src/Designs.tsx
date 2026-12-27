@@ -66,9 +66,9 @@ export function Designs({
         {icon("Close designs", X, () => dialog.current?.close())}
       </header>
       <p className="designNotice">
-        The designs shown here come from the official Winckelmans catalogue.
-        AI was used to recreate them as editable layouts, which may contain
-        errors. Check the original design before ordering or laying tiles.
+        The designs shown here come from the official Winckelmans catalogue. AI
+        was used to recreate them as editable layouts, which may contain errors.
+        Check the original design before ordering or laying tiles.
       </p>
       <div className="patternSections">
         {sections.map(({ category, items }) => (

@@ -285,6 +285,16 @@ dialog[open] {
 .boundaryActions button {
   border: 1px solid #e0e5e1;
 }
+@media (max-width: 900px) {
+  .boundaryActions {
+    gap: 4px;
+  }
+  .boundaryActions button {
+    padding-inline: 3px;
+    gap: 4px;
+    font-size: 13px;
+  }
+}
 .boundaryActions button:first-child {
   flex: 1;
 }

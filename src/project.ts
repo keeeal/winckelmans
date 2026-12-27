@@ -140,7 +140,8 @@ export function deserialize(text: string): Project {
       const a = point(line.a),
         b = point(line.b);
       check(len(sub(sub(b, a), mul(dir(angle), mm))) < 1e-5);
-      return { a, b, angle, mm };
+      check(line.guide === undefined || typeof line.guide === "boolean");
+      return { a, b, angle, mm, guide: line.guide };
     }),
     tiles: data.tiles.map((tile: { colour: string; points: unknown }) => {
       check(tile);

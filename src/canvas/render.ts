@@ -135,6 +135,7 @@ function drawBoundary(c: CanvasRenderingContext2D, frame: Frame) {
     c.beginPath();
     c.moveTo(a[0], a[1]);
     c.lineTo(b[0], b[1]);
+    c.setLineDash(line.guide ? [10, 9] : []);
     if (selected === line) {
       c.strokeStyle = "#00ac88";
       c.lineWidth = 9;
@@ -142,9 +143,10 @@ function drawBoundary(c: CanvasRenderingContext2D, frame: Frame) {
     }
     c.strokeStyle =
       active.includes(line) && proposal?.blocked ? "#be3924" : "black";
-    c.lineWidth = 5;
+    c.lineWidth = line.guide ? 3 : 5;
     c.stroke();
   }
+  c.setLineDash([]);
   for (const line of lines) {
     if (!dimensions && !active.includes(line) && selected !== line) continue;
     const m = screen(mul(add(line.a, line.b), 0.5));
