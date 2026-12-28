@@ -1,7 +1,9 @@
+import { turn } from "./view";
 import type { Project } from "../project";
 import {
   type P,
   type Poly,
+  center,
   add,
   sub,
   mul,
@@ -25,7 +27,8 @@ import {
 import { snap } from "../geometry/snapping.ts";
 import { stepAngle } from "../geometry/rotation.ts";
 import RBush from "rbush";
-import { colours, type Size, type Colour } from "../catalogue";
+import { sameShape } from "../geometry/match.ts";
+import { formats, colours, type Size, type Colour } from "../catalogue";
 import { arrowStep, rotationWheel } from "../input";
 import { renderCanvas } from "./render";
 
@@ -39,6 +42,7 @@ export const DEFAULT_SCALE = 1.6;
 export function createEditor(refresh: () => void) {
   let canvas: HTMLCanvasElement,
     scale = DEFAULT_SCALE,
+    turns = 0,
     origin: P = [0, 0],
     pointer: P = [0, 0],
     pos: P | null = null,
@@ -54,7 +58,9 @@ export function createEditor(refresh: () => void) {
 
   let anchor: P | undefined,
     dimensions = true,
-    guideMode = false;
+    guideMode = false,
+    replacing = false,
+    squaresOnly = false;
 
   let doc: Doc = { tiles: [], border: "white", lines: [] },
     past: Doc[] = [],
@@ -79,9 +85,15 @@ export function createEditor(refresh: () => void) {
   }
 
   function load(next: Doc, appended?: Tile) {
+    replacing = false;
     const rebuild = next.tiles !== doc.tiles;
     doc = next;
-    selected = undefined;
+    const previous = selected;
+    selected =
+      previous && "p" in previous
+        ? doc.tiles.find((t) => t.p === previous.p)
+        : undefined;
+    if (selected) useColour(selected.col);
     pos = null;
     if (appended) index.insert({ ...box(appended.p), tile: appended });
     else if (rebuild)
@@ -144,13 +156,14 @@ export function createEditor(refresh: () => void) {
   }
 
   function world(x: P) {
-    return mul(sub(x, origin), 1 / scale);
+    return mul(turn(sub(x, origin), -turns), 1 / scale);
   }
 
   function setMode(m: Mode) {
     anchor = undefined;
     heldLinePoint = undefined;
     if (m === "rectangle") rectangleAngle = 0;
+    replacing = false;
     mode = m;
     pos = null;
     selected = undefined;
@@ -254,7 +267,7 @@ export function createEditor(refresh: () => void) {
   ) {
     let w = world(x);
     scale = Math.min(40, Math.max(0.03, scale * k));
-    origin = sub(x, mul(w, scale));
+    origin = sub(x, mul(turn(w, turns), scale));
     update();
   }
 
@@ -269,20 +282,22 @@ export function createEditor(refresh: () => void) {
         b.minY = Math.min(y, b.minY);
         b.maxY = Math.max(y, b.maxY);
       }
-    const hasDesign = doc.tiles.length || doc.lines.length;
-    scale = hasDesign
-      ? Math.min(
-          10,
-          Math.max(1, w - 120) / (b.maxX - b.minX),
-          Math.max(1, h - 150) / (b.maxY - b.minY),
-        )
-      : DEFAULT_SCALE;
-    origin = hasDesign
-      ? [
-          w / 2 - (scale * (b.minX + b.maxX)) / 2,
-          h / 2 - (scale * (b.minY + b.maxY)) / 2,
-        ]
-      : [w / 2, h / 2];
+    if (doc.tiles.length || doc.lines.length) {
+      const [width, height] = turn([b.maxX - b.minX, b.maxY - b.minY], turns);
+      scale = Math.min(
+        10,
+        Math.max(1, w - 120) / Math.abs(width),
+        Math.max(1, h - 150) / Math.abs(height),
+      );
+      const center = turn(
+        [(b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2],
+        turns,
+      );
+      origin = sub([w / 2, h / 2], mul(center, scale));
+    } else {
+      scale = DEFAULT_SCALE;
+      origin = [w / 2, h / 2];
+    }
     update();
   }
   let heldLinePoint: P | undefined;
@@ -368,6 +383,7 @@ export function createEditor(refresh: () => void) {
     renderCanvas(
       {
         canvas,
+        turns,
         origin,
         scale,
         doc,
@@ -446,9 +462,11 @@ export function createEditor(refresh: () => void) {
         return;
       }
       if (mode === "select") {
+        replacing = false;
         selected =
           doc.lines.find((l) => lineDistance(l, world(pointer)) * scale <= 6) ??
           doc.tiles.find((t) => inside(t.p, world(pointer)));
+        if (selected && "p" in selected) selectBrush(selected);
         update();
         return;
       }
@@ -462,6 +480,7 @@ export function createEditor(refresh: () => void) {
         p = transform(brush(), pos, angle);
       if (sweep(p, [0, 0], obstacles(p)).time < 1) return;
       const tile = { p, col: colour };
+      placedBrushes.set(p, { kind, size });
       change({ ...doc, tiles: [...doc.tiles, tile] }, tile);
       for (let a of [0, 90, 180, 270, 45, 135, 225, 315]) {
         let d = dir(a),
@@ -549,6 +568,39 @@ export function createEditor(refresh: () => void) {
     };
   }
 
+  const placedBrushes = new WeakMap<Poly, { kind: string; size: Size }>();
+  function useColour(next: Colour) {
+    if (next.decorated && kind !== "Square") {
+      kind = "Square";
+      size = 50;
+      outline = shape(kind, size);
+      angle = 0;
+    }
+    colour = next;
+    if (!next.decorated) standardColour = next;
+  }
+
+  function identify(p: Poly) {
+    const known = placedBrushes.get(p);
+    if (known) return known;
+    for (const [kind, sizes] of Object.entries(formats))
+      for (const size of sizes)
+        if (sameShape(p, shape(kind, size))) return { kind, size };
+    for (const [kind, outline] of Object.entries(customs))
+      if (sameShape(p, outline)) return { kind, size: 0 };
+    // Imported designs can contain a cut piece without a saved brush.
+    const kind = "Custom " + (Object.keys(customs).length + 1);
+    customs[kind] = center(p);
+    return { kind, size: 0 };
+  }
+
+  function selectBrush(tile: Tile) {
+    ({ kind, size } = identify(tile.p));
+    outline = customs[kind] ?? shape(kind, size);
+    angle = 0;
+    useColour(tile.col);
+  }
+
   function pick(k: string, s: Size) {
     if (k !== "Square") colour = standardColour;
     kind = k;
@@ -583,6 +635,7 @@ export function createEditor(refresh: () => void) {
     for (const key of Object.keys(customs)) delete customs[key];
     Object.assign(customs, shapes);
     ({ kind, size, colour, standardColour, angle, dimensions, scale } = saved);
+    turns = 0;
     origin = sub(viewportCenter(), mul(saved.center, scale));
     outline = nextBrush;
     past = [];
@@ -596,6 +649,12 @@ export function createEditor(refresh: () => void) {
   }
   return {
     project,
+    rotateView() {
+      const center = viewportCenter();
+      origin = add(center, turn(sub(origin, center), 1));
+      turns = (turns + 1) % 4;
+      draw();
+    },
     restore,
     bind,
     brush,
@@ -615,6 +674,8 @@ export function createEditor(refresh: () => void) {
       dimensions,
       guideMode,
       anchor,
+      replacing,
+      canDecorate: replacing ? squaresOnly : kind === "Square",
       canUndo: past.length > 0,
       canRedo: future.length > 0,
       selected,
@@ -635,9 +696,46 @@ export function createEditor(refresh: () => void) {
     setBorder(border: string) {
       change({ ...doc, border });
     },
+    selectLegendColour(source: Colour) {
+      const cancel = replacing && colour === source;
+      setMode("select");
+      if (cancel) return;
+      const squares = formats.Square.map((size) => shape("Square", size));
+      squaresOnly = doc.tiles.every(
+        (t) =>
+          t.col !== source || squares.some((square) => sameShape(t.p, square)),
+      );
+      replacing = true;
+      useColour(source);
+      update();
+    },
     selectColour(next: Colour) {
-      if (!next.decorated) standardColour = next;
-      colour = next;
+      if (replacing) {
+        if (next.decorated && !squaresOnly) return;
+        const source = colour;
+        replacing = false;
+        useColour(next);
+        if (source === next) update();
+        else
+          change({
+            ...doc,
+            tiles: doc.tiles.map((t) =>
+              t.col === source ? { ...t, col: next } : t,
+            ),
+          });
+        return;
+      }
+      useColour(next);
+      if (selected && "p" in selected) {
+        if (selected.col !== next)
+          change({
+            ...doc,
+            tiles: doc.tiles.map((t) =>
+              t === selected ? { ...t, col: next } : t,
+            ),
+          });
+        return;
+      }
       if (mode !== "place") setMode("place");
       else update();
     },

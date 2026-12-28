@@ -45,6 +45,8 @@ test("modular edges", () => {
     [150, 50],
   ])
     assert.ok(Math.abs(side("Octagon", a, 1) - side("Square", b)) < 1e-6);
+  assert.ok(Math.abs(side("Shuttle", 150, 1) - side("Octagon", 150)) < 1e-6);
+  assert.ok(Math.abs(side("Shuttle", 150) - side("Square", 50)) < 1e-6);
   assert.ok(Math.abs(side("Diamond", 50) - side("Hexagon", 50)) < 1e-6);
 });
 
@@ -59,7 +61,12 @@ test("repeats cover full cells without overlap", () => {
   eq(3 * A("Diamond", 50), A("Hexagon", 50));
   eq(A("Star", 37) + 2 * A("Lens", 52), 52 * 52);
   eq(A("Round", 18) + A("Honeycomb", 32), 32 * 32);
-  eq(2 * A("Shuttle", 150) + A("Square", 70), 2 * A("Square", 100));
+  // A diagonal repeat contains one octagon, two shuttles and five squares.
+  const pitch = 50 + 150 / Math.SQRT2;
+  eq(
+    A("Octagon", 150) + 2 * A("Shuttle", 150) + 5 * A("Square", 50),
+    2 * pitch ** 2,
+  );
   eq(A("Cross", 70) + A("Square", 35), A("Square", 70));
   eq(8 * A("Square", 12), A("Rectangle", "23.5×50"));
   for (let [k, s, other, t, delta] of [

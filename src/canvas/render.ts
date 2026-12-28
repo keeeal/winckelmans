@@ -1,3 +1,4 @@
+import { turn } from "./view";
 import {
   type P,
   type Poly,
@@ -69,6 +70,7 @@ function paint(
   c.stroke();
 }
 type Frame = {
+  turns: number;
   canvas: HTMLCanvasElement;
   origin: P;
   scale: number;
@@ -105,7 +107,7 @@ function drawBoundary(c: CanvasRenderingContext2D, frame: Frame) {
   if (!doc.lines.length && !proposal) return;
   c.save();
   c.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-  const screen = (p: P) => add(origin, mul(p, scale));
+  const screen = (p: P) => add(origin, mul(turn(p, frame.turns), scale));
   const label = (p: P, text: string, dark = false) => {
     c.font = "bold 13px system-ui";
     const width = c.measureText(text).width + 16;
@@ -158,7 +160,7 @@ function drawBoundary(c: CanvasRenderingContext2D, frame: Frame) {
         m[1] > canvas.clientHeight)
     )
       continue;
-    const n = normal(dir(line.angle));
+    const n = turn(normal(dir(line.angle)), frame.turns);
     const text = line.mm + " mm";
     c.font = "bold 13px system-ui";
     const clearance =
@@ -179,14 +181,27 @@ function drawBoundary(c: CanvasRenderingContext2D, frame: Frame) {
     label(at, text);
   }
   const placed: { x: number; y: number }[] = [];
-  for (const { at, start, degrees } of jointAngles(
+  for (const { at, start: worldStart, degrees } of jointAngles(
     doc.lines,
     active,
     dimensions,
   )) {
+    if (degrees === 180) continue;
+    const start = worldStart + 90 * frame.turns;
     const [x, y] = screen(at);
     if (x < 0 || y < 0 || x > canvas.clientWidth || y > canvas.clientHeight)
       continue;
+    c.lineWidth = 1.5;
+    c.strokeStyle = "#10725f";
+    if (degrees === 90) {
+      const [dx, dy] = mul(dir(start), 15);
+      c.beginPath();
+      c.moveTo(x + dx, y + dy);
+      c.lineTo(x + dx - dy, y + dy + dx);
+      c.lineTo(x - dy, y + dx);
+      c.stroke();
+      continue;
+    }
     const bisector = dir(start + degrees / 2);
     const r = Math.min(
       115,
@@ -212,8 +227,6 @@ function drawBoundary(c: CanvasRenderingContext2D, frame: Frame) {
       (start * Math.PI) / 180,
       ((start + degrees) * Math.PI) / 180,
     );
-    c.lineWidth = 1.5;
-    c.strokeStyle = "#10725f";
     c.stroke();
     label([lx, ly], degrees + "°");
   }
@@ -280,6 +293,8 @@ export function renderCanvas(frame: Frame, redraw: () => void) {
   for (let x = origin[0] % step; x < w; x += step)
     for (let y = origin[1] % step; y < h; y += step) c.fillRect(x, y, 1.4, 1.4);
   c.translate(origin[0], origin[1]);
+  const rotation = (frame.turns * Math.PI) / 2;
+  c.rotate(rotation);
   c.scale(scale, scale);
   for (let t of frame.visibleTiles) {
     paint(
@@ -299,6 +314,7 @@ export function renderCanvas(frame: Frame, redraw: () => void) {
     paint(c, preview.p, colour, doc.border, 1 / scale, redraw);
     c.globalAlpha = 1;
     c.translate(pos[0], pos[1]);
+    c.rotate(-rotation);
     c.scale(1 / scale, 1 / scale);
     c.textAlign = "center";
     c.font = "bold 13px sans-serif";

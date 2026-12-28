@@ -11,6 +11,8 @@ try {
     p.on("pageerror", (error) => errors.push(error));
     await p.goto(server.resolvedUrls.local[0]);
     for (const check of [
+      checkLegend,
+      checkSelection,
       checkDesigns,
       checkLines,
       checkRectangle,
@@ -378,4 +380,69 @@ async function checkLargeDesign(p) {
   });
   await p.getByText("1000 tiles", { exact: true }).waitFor();
   console.log("1000 simulated placements in", Math.round(ms), "ms");
+}
+
+async function checkSelection(p) {
+  const select = async () => {
+    await p.getByTitle("Select (Esc)").click();
+    await p.mouse.click(700, 350);
+    await p.locator('.shapes .active[title="Square"]').waitFor();
+    await p
+      .locator(".sizes button.active")
+      .filter({ hasText: /^50$/ })
+      .waitFor();
+  };
+  await p.getByText("Decorated", { exact: true }).click();
+  await p.locator(".swatches button").first().click();
+  await p.mouse.click(700, 350);
+  await p.getByTitle("Octagon").click();
+  await select();
+  await p.locator(".swatches.decorated .chosen").waitFor();
+  await p.getByText("Plain", { exact: true }).click();
+  await p.getByTitle("Red · ROU").click();
+  await p.getByTitle("Undo").click();
+  await p.locator(".swatches.decorated .chosen").waitFor();
+  await p.getByTitle("Redo").click();
+  const red = p.locator('.swatches .chosen[title="Red · ROU"]');
+  await red.waitFor();
+  await p.locator(".sizes").getByText("100", { exact: true }).click();
+  await p.getByTitle("Octagon").click();
+  await p.getByTitle("Black · Noi").click();
+  await select();
+  await red.waitFor();
+  await p.getByText("1 tile", { exact: true }).waitFor();
+}
+
+async function checkLegend(p) {
+  const legend = p.getByRole("group", { name: "Design colours" });
+  const red = legend.locator('[title*="ROU"]');
+  const black = legend.locator('[title*="Noi"]');
+  await p.getByTitle("Red · ROU", { exact: true }).click();
+  await p.mouse.click(600, 350);
+  await p.mouse.click(800, 350);
+  await p.getByTitle("Black · Noi", { exact: true }).click();
+  await p.mouse.click(1000, 350);
+  await black.waitFor();
+  await p.getByTitle("Toggle library").click();
+  await red.click();
+  await p.locator('.swatches .chosen[title="Red · ROU"]').waitFor();
+  await p.getByTitle("Black · Noi", { exact: true }).click();
+  await red.waitFor({ state: "detached" });
+  await legend.locator('[title*="3 tiles"]').waitFor();
+  await p.getByTitle("Undo").click();
+  await legend.locator('[title*="2 tiles"]').waitFor();
+  await red.click();
+  await p.keyboard.press("Escape");
+  await p.getByTitle("Black · Noi", { exact: true }).click();
+  await red.waitFor();
+  await red.click();
+  await p.getByText("Decorated", { exact: true }).click();
+  await p.locator(".swatches button").first().click();
+  await red.waitFor({ state: "detached" });
+  await legend.locator('[title*="ENC"]').click();
+  await p.locator(".swatches.decorated .chosen").waitFor();
+  await p.getByText("Speckled", { exact: true }).click();
+  await p.locator(".swatches button").first().click();
+  await legend.locator('[title*="2 tiles"]').click();
+  await p.locator(".swatches .chosen").waitFor();
 }

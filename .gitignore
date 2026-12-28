@@ -3,3 +3,4 @@ dist/
 .venv/
 .vite-cache/
 .ruff_cache/
+*.tiles

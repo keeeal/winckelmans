@@ -44,16 +44,20 @@ export function shape(k: string, s: string | number): Poly {
         [t, -w / 2],
       ]);
     }
-    case "Shuttle":
-      w = 50 * r;
+    case "Shuttle": {
+      // Match the 150 mm octagon's long edges and the 50 mm squares at each tip.
+      const tip = w / 2;
+      const halfWidth = 50 / r;
+      const shoulder = tip - halfWidth;
       return [
-        [-w, 0],
-        [-w / 2, -w / 2],
-        [w / 2, -w / 2],
-        [w, 0],
-        [w / 2, w / 2],
-        [-w / 2, w / 2],
+        [-tip, 0],
+        [-shoulder, -halfWidth],
+        [shoulder, -halfWidth],
+        [tip, 0],
+        [shoulder, halfWidth],
+        [-shoulder, halfWidth],
       ];
+    }
     case "Cross":
       w /= 4;
       return four([

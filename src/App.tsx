@@ -1,5 +1,5 @@
 import { ProjectFiles } from "./ProjectFiles";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import {
   Undo2,
   Redo2,
@@ -10,6 +10,7 @@ import {
   Maximize,
   MousePointer2,
   Hand,
+  RotateCw,
   PanelLeft,
   X,
   Check,
@@ -23,8 +24,18 @@ import { type Poly, box, outline } from "./geometry/geometry.ts";
 import { shape } from "./geometry/shapes.ts";
 import { Cutter } from "./cutter/Cutter";
 import { createEditor, DEFAULT_SCALE } from "./canvas/editor";
-import { formats, colours, swatchUrl } from "./catalogue";
+import { formats, colours, swatchUrl, type Colour } from "./catalogue";
 import { icon } from "./icon";
+
+function colourGroup(c: Colour) {
+  return c.decorated ? "Decorated" : c.speckled ? "Speckled" : "Plain";
+}
+
+function swatchBackground(c: Colour) {
+  return c.decorated || c.speckled
+    ? `url(${swatchUrl(c)}) center/cover`
+    : c.hex;
+}
 
 function preview(p: Poly) {
   let b = box(p);
@@ -59,14 +70,33 @@ export function App() {
     canUndo,
     canRedo,
     selected,
+    replacing,
+    canDecorate,
     scale,
   } = editor.snapshot();
   const { setMode, fit, pick, history, remove, zoom, customs } = editor;
 
-  const groups =
-    kind === "Square"
-      ? ["Plain", "Speckled", "Decorated"]
-      : ["Plain", "Speckled"];
+  useEffect(() => {
+    if (selected && "col" in selected) groupSet(colourGroup(selected.col));
+  }, [selected]);
+
+  const usedColours = useMemo(() => {
+    const counts = new Map<Colour, number>();
+    for (const { col } of doc.tiles)
+      counts.set(col, (counts.get(col) ?? 0) + 1);
+    return Array.from(counts);
+  }, [doc.tiles]);
+  const swatches = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (replacing)
+      swatches.current
+        ?.querySelector(".chosen")
+        ?.scrollIntoView({ block: "nearest" });
+  }, [replacing, colour]);
+
+  const groups = canDecorate
+    ? ["Plain", "Speckled", "Decorated"]
+    : ["Plain", "Speckled"];
   const palette = groups.includes(group)
     ? group
     : colour.speckled
@@ -82,13 +112,7 @@ export function App() {
           current={editor.project}
           restore={(project) => {
             editor.restore(project);
-            groupSet(
-              project.colour.decorated
-                ? "Decorated"
-                : project.colour.speckled
-                  ? "Speckled"
-                  : "Plain",
-            );
+            groupSet(colourGroup(project.colour));
           }}
         />
         <div className="grow" />
@@ -224,7 +248,7 @@ export function App() {
             </section>
             <section>
               <h3>
-                Colour{" "}
+                {replacing ? "Replace all" : "Colour"}{" "}
                 <small>
                   {colour.name} · {colour.code}
                 </small>
@@ -241,27 +265,18 @@ export function App() {
                 ))}
               </div>
               <div
+                ref={swatches}
                 className={
                   palette === "Decorated" ? "swatches decorated" : "swatches"
                 }
               >
                 {colours
-                  .filter(
-                    (c) =>
-                      (c.decorated
-                        ? "Decorated"
-                        : c.speckled
-                          ? "Speckled"
-                          : "Plain") === palette,
-                  )
+                  .filter((c) => colourGroup(c) === palette)
                   .map((c, index, paletteColours) => (
                     <button
                       key={swatchUrl(c)}
                       style={{
-                        background:
-                          c.decorated || c.speckled
-                            ? `url(${swatchUrl(c)}) center/cover`
-                            : c.hex,
+                        background: swatchBackground(c),
                         gridColumnStart:
                           c.decorated &&
                           paletteColours[index - 1]?.code !== c.code
@@ -314,11 +329,43 @@ export function App() {
               mode === "select",
             )}
             {icon("Pan (Space)", Hand, () => setMode("pan"), mode === "pan")}
+            {icon("Rotate canvas 90° clockwise", RotateCw, editor.rotateView)}
             <em />
             {icon("Undo", Undo2, () => history(), false, !canUndo)}
             {icon("Redo", Redo2, () => history(true), false, !canRedo)}
             {icon("Delete", Trash2, remove, false, !selected)}
           </div>
+          {usedColours.length > 0 && (
+            <div
+              className="bar legend"
+              role="group"
+              aria-label="Design colours"
+            >
+              {usedColours.map(([c, count]) => {
+                const active = replacing && colour === c;
+                const label =
+                  c.name +
+                  " · " +
+                  c.code +
+                  (c.variation ? " · " + c.variation : "");
+                return (
+                  <button
+                    key={swatchUrl(c)}
+                    title={`${active ? "Cancel replacing" : "Replace"} ${label} (${count} ${count === 1 ? "tile" : "tiles"})`}
+                    aria-pressed={active}
+                    style={{ background: swatchBackground(c) }}
+                    onClick={() => {
+                      setClosed(false);
+                      groupSet(colourGroup(c));
+                      editor.selectLegendColour(c);
+                    }}
+                  >
+                    {active && <Check size={16} />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <div className="bar zoom">
             {icon("Zoom out", Minus, () => zoom(0.8))}
             <span>{Math.round((scale / DEFAULT_SCALE) * 100)}%</span>
@@ -344,11 +391,19 @@ export function App() {
             <h3>Canvas controls {icon("Close", X, () => show(""))}</h3>
             Click to place a tile. Press Esc, then click a tile to select it.
             <br />
+            Choose a swatch to recolour the selection. Choosing a shape or size
+            starts a new brush.
+            <br />
+            Select a colour in the top-right legend, then a swatch to replace it
+            throughout the design. Esc cancels.
+            <br />
             Press Delete or Backspace to remove the selected tile.
             <br />
             Scroll or ← / → to rotate 1° · Shift steps to multiples of 15°
             <br />
             Drag with the Pan tool, Space or the middle mouse button.
+            <br />
+            Rotate canvas turns the view 90° clockwise around its centre.
             <br />
             Ctrl / ⌘ + scroll to zoom
             <br />
