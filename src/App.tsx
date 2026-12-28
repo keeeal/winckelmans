@@ -70,6 +70,7 @@ export function App() {
     canUndo,
     canRedo,
     selected,
+    selectionCount,
     replacing,
     canDecorate,
     scale,
@@ -119,6 +120,7 @@ export function App() {
         <small>
           {doc.tiles.length} tile{doc.tiles.length === 1 ? "" : "s"}
         </small>
+        {selectionCount > 1 && <small>{selectionCount} selected</small>}
         {icon("Canvas controls", HelpCircle, () => show("help"))}
       </header>
       <main inert={!!modal}>
@@ -333,7 +335,13 @@ export function App() {
             <em />
             {icon("Undo", Undo2, () => history(), false, !canUndo)}
             {icon("Redo", Redo2, () => history(true), false, !canRedo)}
-            {icon("Delete", Trash2, remove, false, !selected)}
+            {icon(
+              "Delete",
+              Trash2,
+              remove,
+              false,
+              !selected && !selectionCount,
+            )}
           </div>
           {usedColours.length > 0 && (
             <div
@@ -397,7 +405,9 @@ export function App() {
             Select a colour in the top-right legend, then a swatch to replace it
             throughout the design. Esc cancels.
             <br />
-            Press Delete or Backspace to remove the selected tile.
+            Drag with Select to select every tile partly or fully inside the
+            rectangle. Choose a swatch to recolour them or press Delete or
+            Backspace to remove them.
             <br />
             Scroll or ← / → to rotate 1° · Shift steps to multiples of 15°
             <br />

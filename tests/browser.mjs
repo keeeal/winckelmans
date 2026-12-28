@@ -13,6 +13,7 @@ try {
     for (const check of [
       checkLegend,
       checkSelection,
+      checkRectangleSelection,
       checkDesigns,
       checkLines,
       checkRectangle,
@@ -445,4 +446,49 @@ async function checkLegend(p) {
   await p.locator(".swatches button").first().click();
   await legend.locator('[title*="2 tiles"]').click();
   await p.locator(".swatches .chosen").waitFor();
+}
+
+async function checkRectangleSelection(p) {
+  const drag = async (x, y, u, v) => {
+    await p.mouse.move(x, y);
+    await p.mouse.down();
+    await p.mouse.move(u, v, { steps: 5 });
+    await p.mouse.up();
+  };
+  await p.mouse.click(600, 350);
+  await p.mouse.click(800, 350);
+  await p.getByTitle("Round", { exact: true }).click();
+  await p.mouse.click(950, 350);
+  await p.keyboard.press("Escape");
+  // The strip crosses the interiors of both squares without including a vertex.
+  await drag(765, 355, 635, 345);
+  await p.getByText("2 selected", { exact: true }).waitFor();
+  await p.getByTitle("Red · ROU", { exact: true }).click();
+  const red = p.locator('.legend [title*="ROU"][title*="2 tiles"]');
+  await red.waitFor();
+  await p.getByTitle("Undo").click();
+  await red.waitFor({ state: "detached" });
+  await p.getByTitle("Redo").click();
+  await red.waitFor();
+  await p.keyboard.press("Delete");
+  await p.getByText("1 tile", { exact: true }).waitFor();
+  await p.getByTitle("Undo").click();
+  await p.getByText("3 tiles", { exact: true }).waitFor();
+  // Stay outside the disc but overlap its bounding box.
+  await drag(910, 310, 938, 338);
+  if (await p.getByTitle("Delete").isEnabled())
+    throw new Error("Selected outside the circle");
+  await drag(920, 348, 937, 352);
+  await p.locator('.shapes .active[title="Round"]').waitFor();
+  if (!(await p.getByTitle("Delete").isEnabled()))
+    throw new Error("Missed curved edge");
+  await p.getByTitle("Rotate canvas 90° clockwise").click();
+  const { x, y, width, height } = await p.locator("canvas").boundingBox();
+  const cx = x + width / 2,
+    cy = y + height / 2;
+  await drag(cx + cy - 355, cy + 635 - cx, cx + cy - 345, cy + 765 - cx);
+  await p.getByText("2 selected", { exact: true }).waitFor();
+  await p.keyboard.press("Escape");
+  if (await p.getByTitle("Delete").isEnabled())
+    throw new Error("Selection not cleared");
 }

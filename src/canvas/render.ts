@@ -76,7 +76,9 @@ type Frame = {
   scale: number;
   pointer: P;
   doc: Doc;
-  selected?: Tile | BoundaryLine;
+  selected?: BoundaryLine;
+  selectedTiles: Set<Tile>;
+  marqueeStart?: P;
   dimensions: boolean;
   proposal?: {
     preview: BoundaryLine[];
@@ -272,7 +274,7 @@ function drawBoundary(c: CanvasRenderingContext2D, frame: Frame) {
 }
 
 export function renderCanvas(frame: Frame, redraw: () => void) {
-  const { canvas, scale, origin, doc, selected, preview } = frame;
+  const { canvas, scale, origin, doc, selectedTiles, preview } = frame;
   let w = canvas.clientWidth,
     h = canvas.clientHeight,
     d = devicePixelRatio;
@@ -301,12 +303,22 @@ export function renderCanvas(frame: Frame, redraw: () => void) {
       c,
       t.p,
       t.col,
-      t === selected ? "#00ac88" : doc.border,
-      (t === selected ? 3 : 1) / scale,
+      selectedTiles.has(t) ? "#00ac88" : doc.border,
+      (selectedTiles.has(t) ? 3 : 1) / scale,
       redraw,
     );
   }
   drawBoundary(c, frame);
+  if (frame.marqueeStart) {
+    const [x, y] = frame.marqueeStart;
+    const [width, height] = sub(frame.pointer, frame.marqueeStart);
+    c.setTransform(d, 0, 0, d, 0, 0);
+    c.fillStyle = "#13766420";
+    c.strokeStyle = "#137664";
+    c.lineWidth = 1;
+    c.fillRect(x, y, width, height);
+    c.strokeRect(x, y, width, height);
+  }
   canvas.style.cursor = frame.cursor;
   if (preview) {
     const { pos, angle, colour } = preview;

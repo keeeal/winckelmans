@@ -65,7 +65,27 @@ export function createEditor(refresh: () => void) {
   let doc: Doc = { tiles: [], border: "white", lines: [] },
     past: Doc[] = [],
     future: Doc[] = [],
-    selected: Tile | BoundaryLine | undefined;
+    selectedLine: BoundaryLine | undefined,
+    selection = new Set<Tile>(),
+    selectionStart: P | undefined,
+    marquee: Set<Tile> | undefined;
+
+  const squares = formats.Square.map((size) => shape("Square", size));
+  function isSquare(t: Tile) {
+    return squares.some((square) => sameShape(t.p, square));
+  }
+
+  function cancelMarquee() {
+    selectionStart = marquee = undefined;
+  }
+
+  function setSelection(tiles: Set<Tile>, line?: BoundaryLine) {
+    selection = tiles;
+    selectedLine = line;
+    if (tiles.size === 1) selectBrush(tiles.values().next().value!);
+    else if (tiles.size > 1) squaresOnly = Array.from(tiles).every(isSquare);
+  }
+
   const index = new RBush<ReturnType<typeof box> & { tile: Tile }>();
   const customs: Record<string, Poly> = {};
   // Outlines are immutable. Reuse the same local coordinates until a new brush is selected.
@@ -88,12 +108,12 @@ export function createEditor(refresh: () => void) {
     replacing = false;
     const rebuild = next.tiles !== doc.tiles;
     doc = next;
-    const previous = selected;
-    selected =
-      previous && "p" in previous
-        ? doc.tiles.find((t) => t.p === previous.p)
-        : undefined;
-    if (selected) useColour(selected.col);
+    cancelMarquee();
+    selectedLine = undefined;
+    if (selection.size) {
+      const outlines = new Set(Array.from(selection, (t) => t.p));
+      setSelection(new Set(doc.tiles.filter((t) => outlines.has(t.p))));
+    }
     pos = null;
     if (appended) index.insert({ ...box(appended.p), tile: appended });
     else if (rebuild)
@@ -117,10 +137,10 @@ export function createEditor(refresh: () => void) {
   }
 
   function remove() {
-    if (selected && "mm" in selected)
-      change({ ...doc, lines: doc.lines.filter((l) => l !== selected) });
-    else if (selected)
-      change({ ...doc, tiles: doc.tiles.filter((t) => t !== selected) });
+    if (selectedLine)
+      change({ ...doc, lines: doc.lines.filter((l) => l !== selectedLine) });
+    else if (selection.size)
+      change({ ...doc, tiles: doc.tiles.filter((t) => !selection.has(t)) });
   }
   // Expand once for both tile and boundary queries. Movement can travel
   // farther than the current viewport in one pointer event.
@@ -166,7 +186,8 @@ export function createEditor(refresh: () => void) {
     replacing = false;
     mode = m;
     pos = null;
-    selected = undefined;
+    cancelMarquee();
+    setSelection(new Set());
     update();
   }
   let snapped: P | undefined,
@@ -387,7 +408,9 @@ export function createEditor(refresh: () => void) {
         origin,
         scale,
         doc,
-        selected,
+        selected: marquee ? undefined : selectedLine,
+        selectedTiles: marquee ?? selection,
+        marqueeStart: marquee ? selectionStart : undefined,
         dimensions,
         anchor,
         heldLinePoint,
@@ -424,10 +447,36 @@ export function createEditor(refresh: () => void) {
       let b = canvas.getBoundingClientRect();
       pointer = [e.clientX - b.left, e.clientY - b.top];
     }
+    function previewSelection() {
+      if (
+        !selectionStart ||
+        (!marquee && len(sub(pointer, selectionStart)) < 3)
+      )
+        return;
+      const bounds = box([world(selectionStart), world(pointer)]);
+      const { minX: x, minY: y, maxX: u, maxY: v } = bounds;
+      const rect: Poly = [
+        [x, y],
+        [u, y],
+        [u, v],
+        [x, v],
+      ];
+      marquee = new Set();
+      if (x === u && y === v) return;
+      // A perfectly horizontal or vertical drag sweeps a segment.
+      const region = x === u || y === v ? [rect[0], rect[2]] : rect;
+      for (const hit of index.search(bounds)) {
+        const contained =
+          hit.minX >= x && hit.maxX <= u && hit.minY >= y && hit.maxY <= v;
+        if (contained || sweep(hit.tile.p, [0, 0], [region]).time < 1)
+          marquee.add(hit.tile);
+      }
+    }
     canvas.onpointermove = (e) => {
       visible = true;
       if (drag) origin = add(origin, [e.movementX, e.movementY]);
       locate(e);
+      previewSelection();
       if (mode === "place" && !drag && !space) move();
       draw();
     };
@@ -463,10 +512,8 @@ export function createEditor(refresh: () => void) {
       }
       if (mode === "select") {
         replacing = false;
-        selected =
-          doc.lines.find((l) => lineDistance(l, world(pointer)) * scale <= 6) ??
-          doc.tiles.find((t) => inside(t.p, world(pointer)));
-        if (selected && "p" in selected) selectBrush(selected);
+        selectionStart = pointer;
+        canvas.setPointerCapture(e.pointerId);
         update();
         return;
       }
@@ -494,7 +541,26 @@ export function createEditor(refresh: () => void) {
       }
       draw();
     };
-    canvas.onlostpointercapture = canvas.onpointerup = () => {
+    canvas.onpointerup = (e) => {
+      drag = false;
+      if (selectionStart) {
+        locate(e);
+        previewSelection();
+        if (marquee) setSelection(marquee);
+        else {
+          const point = world(selectionStart);
+          const line = doc.lines.find(
+            (l) => lineDistance(l, point) * scale <= 6,
+          );
+          const tile = !line && doc.tiles.find((t) => inside(t.p, point));
+          setSelection(new Set(tile ? [tile] : []), line);
+        }
+        cancelMarquee();
+        update();
+      } else draw();
+    };
+    canvas.onlostpointercapture = () => {
+      cancelMarquee();
       drag = false;
       draw();
     };
@@ -515,6 +581,7 @@ export function createEditor(refresh: () => void) {
       if (drawingBoundary()) draw();
     }
     const onBlur = () => {
+      cancelMarquee();
       space = false;
       drag = false;
       setModifiers(false, false);
@@ -675,10 +742,14 @@ export function createEditor(refresh: () => void) {
       guideMode,
       anchor,
       replacing,
-      canDecorate: replacing ? squaresOnly : kind === "Square",
+      canDecorate:
+        replacing || selection.size > 1 ? squaresOnly : kind === "Square",
       canUndo: past.length > 0,
       canRedo: future.length > 0,
-      selected,
+      selected:
+        selectedLine ??
+        (selection.size === 1 ? selection.values().next().value : undefined),
+      selectionCount: selection.size,
       scale,
     }),
     finishLine() {
@@ -700,11 +771,7 @@ export function createEditor(refresh: () => void) {
       const cancel = replacing && colour === source;
       setMode("select");
       if (cancel) return;
-      const squares = formats.Square.map((size) => shape("Square", size));
-      squaresOnly = doc.tiles.every(
-        (t) =>
-          t.col !== source || squares.some((square) => sameShape(t.p, square)),
-      );
+      squaresOnly = doc.tiles.every((t) => t.col !== source || isSquare(t));
       replacing = true;
       useColour(source);
       update();
@@ -726,12 +793,12 @@ export function createEditor(refresh: () => void) {
         return;
       }
       useColour(next);
-      if (selected && "p" in selected) {
-        if (selected.col !== next)
+      if (selection.size) {
+        if (Array.from(selection).some((t) => t.col !== next))
           change({
             ...doc,
             tiles: doc.tiles.map((t) =>
-              t === selected ? { ...t, col: next } : t,
+              selection.has(t) ? { ...t, col: next } : t,
             ),
           });
         return;
